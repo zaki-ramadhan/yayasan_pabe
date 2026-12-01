@@ -49,7 +49,7 @@ export async function getAdminGalleryItems({
         where,
         skip,
         take: safeLimit,
-        orderBy: [{ activityDate: "desc" }, { createdAt: "desc" }],
+        orderBy: [{ activityDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
       }),
       prisma.galleryItem.findMany({
         select: { category: true },

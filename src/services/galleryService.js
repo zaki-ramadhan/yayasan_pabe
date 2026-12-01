@@ -2,17 +2,14 @@ import prisma from "@/lib/prisma";
 import { decodeHtmlEntities } from "@/lib/formatters";
 
 /**
- * Mengambil daftar dokumentasi galeri publik dengan filter kategori dan pagination.
+ * Fetch public gallery items with optional category, search, sort, and pagination.
  *
- * @param {{
- *   category?: string,
- *   page?: number,
  * @param {{
  *   category?: string,
  *   search?: string,
  *   sortBy?: string,
  *   page?: number,
- *   limit?: number
+ *   limit?: number|null
  * }} params
  */
 export async function getPublicGalleryItems({
@@ -23,8 +20,9 @@ export async function getPublicGalleryItems({
   limit = 24,
 } = {}) {
   const safePage = Math.max(1, Number(page) || 1);
-  const safeLimit = limit ? Math.min(200, Math.max(1, Number(limit))) : 24;
-  const skip = (safePage - 1) * safeLimit;
+  const hasLimit = limit !== null && limit !== undefined && Number(limit) > 0;
+  const safeLimit = hasLimit ? Math.min(200, Math.max(1, Number(limit))) : null;
+  const skip = safeLimit ? (safePage - 1) * safeLimit : 0;
 
   try {
     const where = {};
@@ -43,8 +41,8 @@ export async function getPublicGalleryItems({
 
     const orderBy =
       sortBy === "terlama"
-        ? [{ activityDate: "asc" }, { createdAt: "asc" }]
-        : [{ activityDate: "desc" }, { createdAt: "desc" }];
+        ? [{ activityDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }]
+        : [{ activityDate: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }];
 
     if (!prisma.galleryItem) {
       console.warn("Prisma model galleryItem belum dimuat ke client. Silakan jalankan 'pnpm exec prisma generate' dan restart 'pnpm dev'.");
@@ -63,8 +61,7 @@ export async function getPublicGalleryItems({
       prisma.galleryItem.count({ where }),
       prisma.galleryItem.findMany({
         where,
-        skip,
-        take: safeLimit,
+        ...(safeLimit ? { skip, take: safeLimit } : {}),
         orderBy,
       }),
       prisma.galleryItem.findMany({
@@ -82,7 +79,7 @@ export async function getPublicGalleryItems({
       )
     ).sort();
 
-    const totalPages = Math.ceil(total / safeLimit);
+    const totalPages = safeLimit ? Math.ceil(total / safeLimit) : (total > 0 ? 1 : 0);
 
     return {
       items: items.map((item) => ({
@@ -98,7 +95,7 @@ export async function getPublicGalleryItems({
       page: safePage,
       limit: safeLimit,
       totalPages,
-      hasMore: safePage < totalPages,
+      hasMore: safeLimit ? safePage < totalPages : false,
       categories: ["Semua Kategori", ...activeCategories],
     };
   } catch (error) {
