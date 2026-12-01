@@ -335,13 +335,6 @@ export async function uploadImageUrlToServer({ imageUrl, context, identifier = "
     formData.append("identifier", identifier.trim());
   }
 
-  if (posterDataUrl && typeof posterDataUrl === "string") {
-    const posterBlob = dataUrlToBlob(posterDataUrl);
-    if (posterBlob) {
-      formData.append("poster", posterBlob, "poster.webp");
-    }
-  }
-
   const response = await safeFetch("/api/upload", {
     method: "POST",
     body: formData,

@@ -182,7 +182,7 @@ export async function POST(request) {
       const originUrl = request.nextUrl.origin || process.env.NEXT_PUBLIC_APP_URL;
       await sendActivationEmailWorkflow({
         email: cleanEmail,
-        name: formattedName,
+        name: cleanName,
         originUrl,
       });
     } catch (emailErr) {

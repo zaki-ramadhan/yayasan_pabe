@@ -136,24 +136,6 @@ export function AdminFaqModal({
 						? "FAQ berhasil diperbarui."
 						: "FAQ baru berhasil ditambahkan.",
 				);
-				if (
-					isCustomMode &&
-					finalCategory
-				) {
-					setCustomCategories(
-						(
-							prev,
-						) =>
-							Array.from(
-								new Set(
-									[
-										...prev,
-										finalCategory,
-									],
-								),
-							),
-					);
-				}
 				onOpenChange(
 					false,
 				);
