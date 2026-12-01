@@ -31,6 +31,8 @@
 # private & confidential documents (legal, internal assets, bank statements)
 /private-docs/
 /private/
+docs/*.docx
+~$*.docx
 
 # misc & os
 .DS_Store
