@@ -35,7 +35,7 @@ export function AdminUserTableRow({
                 alt={user.name}
                 width={32}
                 height={32}
-                unoptimized={typeof avatarUrl === "string" && !avatarUrl.startsWith("/") && !avatarUrl.includes("lh3.googleusercontent.com")}
+                unoptimized={typeof avatarUrl === "string" && !avatarUrl.startsWith("/")}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

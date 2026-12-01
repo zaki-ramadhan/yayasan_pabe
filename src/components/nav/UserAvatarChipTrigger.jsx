@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { AltArrowDownIcon } from "@solar-icons/react/linear/alt-arrow-down";
 import { resolveUserAvatar } from "@/lib/userParser";
@@ -23,7 +23,13 @@ export const UserAvatarChipTrigger = React.forwardRef(
     ref
   ) {
     const [imgError, setImgError] = useState(false);
-    const avatarUrl = !imgError ? resolveUserAvatar(currentUser) : null;
+    const resolvedAvatarUrl = resolveUserAvatar(currentUser);
+
+    useEffect(() => {
+      setImgError(false);
+    }, [resolvedAvatarUrl]);
+
+    const avatarUrl = !imgError ? resolvedAvatarUrl : null;
     const fallbackInitial =
       currentUser?.initials ||
       getInitials(currentUser?.name, currentUser?.email || "U");
@@ -58,9 +64,7 @@ export const UserAvatarChipTrigger = React.forwardRef(
               fill
               sizes="32px"
               unoptimized={
-                typeof avatarUrl === "string" &&
-                !avatarUrl.startsWith("/") &&
-                !avatarUrl.includes("lh3.googleusercontent.com")
+                typeof avatarUrl === "string" && !avatarUrl.startsWith("/")
               }
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover"

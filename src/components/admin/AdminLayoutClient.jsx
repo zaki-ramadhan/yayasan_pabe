@@ -134,7 +134,8 @@ export function AdminLayoutClient({ children, initialUser }) {
             current &&
             (current.avatar !== data.data.avatar ||
               current.name !== data.data.name ||
-              current.customAvatar !== data.data.customAvatar)
+              current.customAvatar !== data.data.customAvatar ||
+              current.providerAvatar !== data.data.providerAvatar)
           ) {
             loginUser({ ...current, ...data.data }, { notifyLogin: false });
             setCurrentUser((prev) => ({ ...prev, ...data.data }));

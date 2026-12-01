@@ -133,8 +133,7 @@ export function DonorAvatarCustomSlot({
                   onError={() => setThumbError(true)}
                   unoptimized={
                     !customAvatar.startsWith("/") &&
-                    !customAvatar.includes("unsplash.com") &&
-                    !customAvatar.includes("lh3.googleusercontent.com")
+                    !customAvatar.includes("unsplash.com")
                   }
                   className="object-cover"
                 />

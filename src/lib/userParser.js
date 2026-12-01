@@ -60,6 +60,10 @@ const GENERIC_AVATAR_PLACEHOLDERS = new Set([
   "/img/avatars/avatar-female.svg",
 ]);
 
+export function isGenericAvatarPlaceholder(url) {
+  return typeof url === "string" && GENERIC_AVATAR_PLACEHOLDERS.has(url.trim());
+}
+
 export function resolveUserAvatar(user) {
   if (!user || typeof user !== "object") return null;
 

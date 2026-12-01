@@ -108,8 +108,7 @@ export function DonorAvatarDialog({
                   sizes="112px"
                   unoptimized={
                     !selectedAvatar.startsWith("/") &&
-                    !selectedAvatar.includes("unsplash.com") &&
-                    !selectedAvatar.includes("lh3.googleusercontent.com")
+                    !selectedAvatar.includes("unsplash.com")
                   }
                   className="w-full h-full object-cover"
                 />

@@ -50,8 +50,7 @@ export function VolunteerPublicProfileCover({ volunteer }) {
                   unoptimized={
                     typeof avatarSrc === "string" &&
                     !avatarSrc.startsWith("/") &&
-                    !avatarSrc.includes("unsplash.com") &&
-                    !avatarSrc.includes("lh3.googleusercontent.com")
+                    !avatarSrc.includes("unsplash.com")
                   }
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"

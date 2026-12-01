@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isSuperAdminEmail, createSignedSessionToken } from "@/lib/serverAuth";
 import { getOAuthSessionDuration, USER_ROLES } from "@/services/authService";
+import { isGenericAvatarPlaceholder } from "@/lib/userParser";
 
 export const dynamic = "force-dynamic";
 
@@ -134,11 +135,14 @@ export async function GET(request) {
         const preserveExistingProvider =
           existingUser?.provider && existingUser.provider !== "GOOGLE";
 
+        const hasNonGenericAvatar =
+          existingUser?.avatar && !isGenericAvatarPlaceholder(existingUser.avatar);
+
         const resolvedActiveAvatar = existingUser?.customAvatar
           ? existingUser.customAvatar
-          : existingUser?.avatar
+          : hasNonGenericAvatar
           ? existingUser.avatar
-          : (profile.picture || null);
+          : (profile.picture || existingUser?.avatar || null);
 
         dbUser = await prisma.user.upsert({
           where: { email: profile.email.toLowerCase() },

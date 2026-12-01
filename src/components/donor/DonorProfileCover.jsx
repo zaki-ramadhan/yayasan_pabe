@@ -38,7 +38,7 @@ export function DonorProfileCover({
                     priority
                     loading="eager"
                     sizes="(max-width: 640px) 96px, 112px"
-                    unoptimized={typeof avatarSrc === "string" && !avatarSrc.startsWith("/") && !avatarSrc.includes("unsplash.com") && !avatarSrc.includes("lh3.googleusercontent.com")}
+                    unoptimized={typeof avatarSrc === "string" && !avatarSrc.startsWith("/") && !avatarSrc.includes("unsplash.com")}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover"
                     onError={() => setAvatarLoadError(true)}
