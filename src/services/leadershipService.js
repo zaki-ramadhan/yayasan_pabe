@@ -151,12 +151,16 @@ export async function getPublicLeadership() {
     await ensureDefaultLeadersSeeded();
 
     const hasGenderField = Boolean(Prisma?.UserScalarFieldEnum?.gender);
+    const hasShowInPublicStructureField = Boolean(
+      Prisma?.UserScalarFieldEnum?.showInPublicStructure
+    );
     const excludedEmails = getExcludedLeadershipEmails();
 
     const users = await prisma.user.findMany({
       where: {
         isActive: true,
         role: { in: STAFF_ROLES },
+        ...(hasShowInPublicStructureField ? { showInPublicStructure: true } : {}),
         ...(excludedEmails.length > 0
           ? {
               email: {
@@ -176,11 +180,13 @@ export async function getPublicLeadership() {
         providerAvatar: true,
         salutation: true,
         ...(hasGenderField ? { gender: true } : {}),
+        ...(hasShowInPublicStructureField ? { showInPublicStructure: true } : {}),
       },
     });
 
     const excludedSet = new Set(excludedEmails.map((e) => e.toLowerCase()));
     const eligibleUsers = (users || []).filter((u) => {
+      if (u.showInPublicStructure === false) return false;
       if (u.email && excludedSet.has(u.email.toLowerCase())) return false;
       if (isNonStructuralTechTitle(u.title)) return false;
       return true;

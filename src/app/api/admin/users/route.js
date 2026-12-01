@@ -47,6 +47,10 @@ export async function POST(request) {
       gender: body.gender,
       password: body.password,
       hasLoginAccess: Boolean(body.hasLoginAccess),
+      showInPublicStructure:
+        body.showInPublicStructure !== undefined
+          ? Boolean(body.showInPublicStructure)
+          : true,
     }, authUser);
 
     revalidatePath("/tentang-kami");

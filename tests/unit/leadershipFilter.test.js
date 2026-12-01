@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { isNonStructuralTechTitle, NON_STRUCTURAL_TECH_KEYWORDS } from "@/constants/staffConstants";
+import { describe, it, expect, vi } from "vitest";
+import { isNonStructuralTechTitle } from "@/constants/staffConstants";
 
 describe("Penyaringan Jabatan Teknis Non-Struktural (isNonStructuralTechTitle)", () => {
   it("mengidentifikasi jabatan pengurus yayasan yang sah sebagai struktural (lolos publik)", () => {
@@ -28,6 +28,45 @@ describe("Penyaringan Jabatan Teknis Non-Struktural (isNonStructuralTechTitle)",
     expect(isNonStructuralTechTitle("")).toBe(true);
     expect(isNonStructuralTechTitle(null)).toBe(true);
     expect(isNonStructuralTechTitle(undefined)).toBe(true);
+  });
+
+  it("mengecualikan pengurus eksternal dengan showInPublicStructure bernilai false pada getPublicLeadership", async () => {
+    const prismaModule = (await import("@/lib/prisma")).default;
+    vi.spyOn(prismaModule.user, "count").mockResolvedValueOnce(2);
+    vi.spyOn(prismaModule.user, "findMany").mockResolvedValueOnce([
+      {
+        id: "u-1",
+        name: "Bpk. Ahmad",
+        email: "ahmad@pabe.or.id",
+        role: "ADMIN",
+        title: "Sekretaris",
+        avatar: null,
+        customAvatar: null,
+        providerAvatar: null,
+        salutation: "Bpk.",
+        gender: "MALE",
+        showInPublicStructure: true,
+      },
+      {
+        id: "u-2",
+        name: "Bpk. Eksternal",
+        email: "eksternal@gmail.com",
+        role: "ADMIN",
+        title: "Auditor Eksternal",
+        avatar: null,
+        customAvatar: null,
+        providerAvatar: null,
+        salutation: "Bpk.",
+        gender: "MALE",
+        showInPublicStructure: false,
+      },
+    ]);
+
+    const { getPublicLeadership } = await import("@/services/leadershipService");
+    const result = await getPublicLeadership();
+
+    expect(result).toHaveLength(1);
+    expect(result[0].name).toBe("Bpk. Ahmad");
   });
 });
 

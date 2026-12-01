@@ -33,6 +33,7 @@ export async function createAdminUser({
   gender = "MALE",
   password = "",
   hasLoginAccess = false,
+  showInPublicStructure = true,
 }, actorUser = null) {
   const cleanName = sanitizeText(name);
   if (!cleanName) {
@@ -117,6 +118,9 @@ export async function createAdminUser({
       title: cleanTitle,
       avatar: defaultAvatar,
       ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: cleanGender } : {}),
+      ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure
+        ? { showInPublicStructure: Boolean(showInPublicStructure) }
+        : {}),
       passwordHash,
       isActive: true,
       provider: "CREDENTIALS",
@@ -132,6 +136,9 @@ export async function createAdminUser({
       isActive: true,
       createdAt: true,
       ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: true } : {}),
+      ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure
+        ? { showInPublicStructure: true }
+        : {}),
     },
   });
 
@@ -252,6 +259,10 @@ export async function updateAdminUser(id, payload, actorUser) {
       avatar: nextAvatar,
       passwordHash: nextPasswordHash,
       ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: cleanGender } : {}),
+      ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure &&
+      payload.showInPublicStructure !== undefined
+        ? { showInPublicStructure: Boolean(payload.showInPublicStructure) }
+        : {}),
     },
     select: {
       id: true,
@@ -262,6 +273,9 @@ export async function updateAdminUser(id, payload, actorUser) {
       avatar: true,
       phone: true,
       isActive: true,
+      ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure
+        ? { showInPublicStructure: true }
+        : {}),
       updatedAt: true,
       ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: true } : {}),
     },

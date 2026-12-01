@@ -94,6 +94,31 @@ export function AdminUserAccessFields({
         </div>
       )}
 
+      <div className="flex items-start gap-3 pt-2.5 border-t border-slate-200/80">
+        <Checkbox
+          id="showInPublicStructure"
+          checked={Boolean(formData.showInPublicStructure)}
+          onCheckedChange={(checked) => {
+            setFormData((prev) => ({
+              ...prev,
+              showInPublicStructure: Boolean(checked),
+            }));
+          }}
+          className="mt-0.5 cursor-pointer"
+        />
+        <div className="space-y-0.5 leading-none">
+          <label
+            htmlFor="showInPublicStructure"
+            className="text-sm font-medium text-slate-900 cursor-pointer select-none"
+          >
+            Tampilkan di struktur organisasi publik
+          </label>
+          <p className="text-xs text-slate-500 font-normal mt-0.5">
+            Nonaktifkan jika pengurus atau admin berasal dari pihak eksternal dan tidak ditampilkan di halaman Tentang Kami.
+          </p>
+        </div>
+      </div>
+
       {formData.hasLoginAccess && (
         <div className="pt-3 border-t border-slate-200 space-y-3.5 animate-in fade-in duration-150">
           {!isEdit ? (

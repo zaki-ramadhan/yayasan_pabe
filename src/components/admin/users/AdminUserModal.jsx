@@ -39,6 +39,7 @@ export function AdminUserModal({
     gender: "MALE",
     password: "",
     hasLoginAccess: false,
+    showInPublicStructure: true,
   });
 
   const [errorMsg, setErrorMsg] = useState("");
@@ -62,6 +63,7 @@ export function AdminUserModal({
         gender: activeUser.gender || "MALE",
         password: "",
         hasLoginAccess: initialHasLogin,
+        showInPublicStructure: activeUser.showInPublicStructure ?? true,
       });
     } else {
       setFormData({
@@ -73,6 +75,7 @@ export function AdminUserModal({
         gender: "MALE",
         password: "",
         hasLoginAccess: false,
+        showInPublicStructure: true,
       });
     }
     setErrorMsg("");
@@ -149,6 +152,7 @@ export function AdminUserModal({
       gender: formData.gender,
       password: cleanPassword,
       hasLoginAccess: formData.hasLoginAccess,
+      showInPublicStructure: Boolean(formData.showInPublicStructure),
     });
   };
 
@@ -173,6 +177,7 @@ export function AdminUserModal({
         title: activeUser.title || "",
         gender: activeUser.gender || "MALE",
         hasLoginAccess: Boolean(activeUser.hasLoginAccess ?? !isInternal),
+        showInPublicStructure: activeUser.showInPublicStructure ?? true,
       },
       {
         name: formData.name,
@@ -182,6 +187,7 @@ export function AdminUserModal({
         title: formData.title,
         gender: formData.gender,
         hasLoginAccess: formData.hasLoginAccess,
+        showInPublicStructure: Boolean(formData.showInPublicStructure),
       }
     );
   }, [isEdit, activeUser, formData]);

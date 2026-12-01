@@ -59,6 +59,7 @@ export async function getAdminUsers({
     }
 
     const hasGenderField = Boolean(Prisma?.UserScalarFieldEnum?.gender);
+    const hasShowInPublicStructureField = Boolean(Prisma?.UserScalarFieldEnum?.showInPublicStructure);
 
     const [total, users] = await Promise.all([
       prisma.user.count({ where }),
@@ -79,6 +80,7 @@ export async function getAdminUsers({
           providerAvatar: true,
           salutation: true,
           ...(hasGenderField ? { gender: true } : {}),
+          ...(hasShowInPublicStructureField ? { showInPublicStructure: true } : {}),
           phone: true,
           isActive: true,
           passwordHash: true,
@@ -105,6 +107,7 @@ export async function getAdminUsers({
         passwordHash: undefined, // jangan ekspos hash ke client
         hasLoginAccess,
         isInternalEmail,
+        showInPublicStructure: u.showInPublicStructure ?? true,
         gender,
         isDemo,
         createdAt: u.createdAt.toISOString(),
