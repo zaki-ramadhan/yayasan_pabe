@@ -16,7 +16,7 @@ import {
  * @param {string|null} title
  * @returns {number}
  */
-function getHierarchyWeight(title) {
+export function getHierarchyWeight(title) {
   if (!title) return 99;
   const normalized = title.trim().toLowerCase();
   for (const [key, weight] of Object.entries(TITLE_HIERARCHY_ORDER)) {

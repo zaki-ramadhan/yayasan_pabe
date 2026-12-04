@@ -33,26 +33,13 @@ export function AdminUserTitleCombobox({
 
 		async function loadTitles() {
 			try {
-				const res =
-					await safeFetch(
-						"/api/admin/users/titles",
-					);
-				if (
-					isMounted &&
-					res?.success &&
-					Array.isArray(
-						res.data,
-					)
-				) {
-					setOptions(
-						res.data,
-					);
+				const res = await safeFetch("/api/admin/users/titles");
+				const json = await res.json();
+				if (isMounted && json?.success && Array.isArray(json.data)) {
+					setOptions(json.data);
 				}
 			} catch (err) {
-				console.warn(
-					"Menggunakan opsi jabatan default:",
-					err,
-				);
+				console.warn("Menggunakan opsi jabatan default:", err);
 			}
 		}
 

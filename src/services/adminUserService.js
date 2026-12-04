@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { DEMO_USERS } from "@/services/authService";
 import { sanitizeText, resolveUserAvatar } from "@/lib/userParser";
-import { ensureDefaultLeadersSeeded } from "./leadershipService";
+import { ensureDefaultLeadersSeeded, getHierarchyWeight } from "./leadershipService";
 import {
   STAFF_ROLES,
   createAdminUser,
@@ -19,6 +19,13 @@ export {
   toggleAdminUserStatus,
   resetAdminUserPassword,
   deleteAdminUser,
+};
+
+const ROLE_SORT_PRIORITY = {
+  SUPER_ADMIN: 1,
+  ADMIN: 2,
+  FINANCE: 3,
+  VOLUNTEER: 4,
 };
 
 /**
@@ -61,34 +68,44 @@ export async function getAdminUsers({
     const hasGenderField = Boolean(Prisma?.UserScalarFieldEnum?.gender);
     const hasShowInPublicStructureField = Boolean(Prisma?.UserScalarFieldEnum?.showInPublicStructure);
 
-    const [total, users] = await Promise.all([
-      prisma.user.count({ where }),
-      prisma.user.findMany({
-        where,
-        skip,
-        take: safeLimit,
-        orderBy: [{ role: "asc" }, { createdAt: "desc" }],
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          username: true,
-          role: true,
-          title: true,
-          avatar: true,
-          customAvatar: true,
-          providerAvatar: true,
-          salutation: true,
-          ...(hasGenderField ? { gender: true } : {}),
-          ...(hasShowInPublicStructureField ? { showInPublicStructure: true } : {}),
-          phone: true,
-          isActive: true,
-          passwordHash: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      }),
-    ]);
+    const allMatchingUsers = await prisma.user.findMany({
+      where,
+      orderBy: [{ createdAt: "desc" }],
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        username: true,
+        role: true,
+        title: true,
+        avatar: true,
+        customAvatar: true,
+        providerAvatar: true,
+        salutation: true,
+        ...(hasGenderField ? { gender: true } : {}),
+        ...(hasShowInPublicStructureField ? { showInPublicStructure: true } : {}),
+        phone: true,
+        isActive: true,
+        passwordHash: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    allMatchingUsers.sort((a, b) => {
+      const prioA = ROLE_SORT_PRIORITY[a.role] ?? 99;
+      const prioB = ROLE_SORT_PRIORITY[b.role] ?? 99;
+      if (prioA !== prioB) return prioA - prioB;
+
+      const weightA = getHierarchyWeight(a.title);
+      const weightB = getHierarchyWeight(b.title);
+      if (weightA !== weightB) return weightA - weightB;
+
+      return (a.name || "").localeCompare(b.name || "", "id", { sensitivity: "base" });
+    });
+
+    const total = allMatchingUsers.length;
+    const users = allMatchingUsers.slice(skip, skip + safeLimit);
 
     const formattedUsers = users.map((u) => {
       const isDemo = DEMO_USERS.some((d) => d.email.toLowerCase() === u.email.toLowerCase());
