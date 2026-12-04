@@ -61,13 +61,8 @@ export function sanitizePublicLeadershipTitle(title, name = "") {
   return trimmed;
 }
 
-const KNOWN_STAFF_ACCOUNTS = {
-  "Yuni Marlina, S.Pd.I.": { email: "admin@yayasanpayungberkah.org", role: "ADMIN" },
-  "Shofi Hidayatullah Akbar, S.Ag.": { email: "relawan@yayasanpayungberkah.org", role: "ADMIN" },
-  "Sarini": { email: "finance@yayasanpayungberkah.org", role: "FINANCE" },
-  "Suko Pranoto": { email: "suko.pranoto@internal.yayasanpayungberkah.org", role: "ADMIN" },
-  "Katino": { email: "katino@internal.yayasanpayungberkah.org", role: "ADMIN" },
-  "Paimin": { email: "paimin@internal.yayasanpayungberkah.org", role: "ADMIN" },
+const KNOWN_STAFF_ROLES = {
+  "Sarini": "FINANCE",
 };
 
 function slugifyStaffEmail(name) {
@@ -102,10 +97,10 @@ export async function ensureDefaultLeadersSeeded() {
     for (const leader of leaders) {
       if (!leader.name) continue;
 
-      const known = KNOWN_STAFF_ACCOUNTS[leader.name];
-      const email = known?.email || slugifyStaffEmail(leader.name);
-      const isFinance = known?.role === "FINANCE" || leader.role?.toLowerCase().includes("bendahara");
-      const role = known?.role || (isFinance ? "FINANCE" : "ADMIN");
+      const email = slugifyStaffEmail(leader.name);
+      const knownRole = KNOWN_STAFF_ROLES[leader.name];
+      const isFinance = knownRole === "FINANCE" || leader.role?.toLowerCase().includes("bendahara");
+      const role = knownRole || (isFinance ? "FINANCE" : "ADMIN");
       const isFemale = leader.gender === "P" || leader.gender === "FEMALE";
       const avatar = leader.image || (isFemale ? "/img/avatars/avatar-female.svg" : "/img/avatars/avatar-male.svg");
 
