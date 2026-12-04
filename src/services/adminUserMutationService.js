@@ -106,7 +106,48 @@ export async function createAdminUser({
   });
 
   if (existing) {
-    throw new Error("Alamat email sudah terdaftar.");
+    if (existing.role !== USER_ROLES.DONOR) {
+      throw new Error("Alamat email sudah terdaftar.");
+    }
+
+    // Upgrade existing donor account to staff when registered as admin
+    const upgradedUser = await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        name: cleanName,
+        phone: cleanPhone ?? existing.phone,
+        role: effectiveRole,
+        title: cleanTitle,
+        avatar: existing.avatar || defaultAvatar,
+        ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: cleanGender } : {}),
+        ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure
+          ? { showInPublicStructure: Boolean(showInPublicStructure) }
+          : {}),
+        ...(passwordHash ? { passwordHash } : {}),
+        isActive: true,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        title: true,
+        avatar: true,
+        ...(Prisma?.UserScalarFieldEnum?.gender ? { gender: true } : {}),
+        ...(Prisma?.UserScalarFieldEnum?.showInPublicStructure
+          ? { showInPublicStructure: true }
+          : {}),
+        isActive: true,
+        createdAt: true,
+      },
+    });
+
+    return {
+      ...upgradedUser,
+      hasLoginAccess: Boolean(hasLoginAccess),
+      createdAt: upgradedUser.createdAt.toISOString(),
+    };
   }
 
   const newUser = await prisma.user.create({

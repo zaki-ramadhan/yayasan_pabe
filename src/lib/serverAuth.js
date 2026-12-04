@@ -21,7 +21,10 @@ export function getSuperAdminEmails() {
     .map((e) => e.trim().toLowerCase())
     .filter((e) => e.length > 0);
 
-  [...INFRASTRUCTURE_EMAILS, "superadmin@pabe.or.id", "admin@payungberkah.org"].forEach((email) => {
+  [
+    ...INFRASTRUCTURE_EMAILS,
+    "yayasanpayungberkah@gmail.com",
+  ].forEach((email) => {
     const clean = email.toLowerCase().trim();
     if (!list.includes(clean)) {
       list.push(clean);
