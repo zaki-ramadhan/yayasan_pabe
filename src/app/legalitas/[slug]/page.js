@@ -22,6 +22,16 @@ export async function generateMetadata({ params }) {
   return {
     title: `${doc.shortTitle} - Yayasan Payung Berkah`,
     description: `Salinan resmi ${doc.title} (${doc.number}) Yayasan Payung Berkah. Diterbitkan oleh ${doc.issuer}.`,
+    keywords: [
+      doc.shortTitle,
+      doc.title,
+      "legalitas yayasan payung berkah",
+      "yayasan sosial resmi terdaftar di dki jakarta",
+      "lks jakarta timur",
+    ],
+    alternates: {
+      canonical: `/legalitas/${slug}`,
+    },
     openGraph: {
       title: `${doc.title} - Legalitas Resmi Yayasan Payung Berkah`,
       description: doc.description,

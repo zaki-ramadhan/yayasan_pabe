@@ -9,7 +9,16 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Galeri Dokumentasi & Rekam Jejak Kegiatan",
   description:
-    "Dokumentasi foto penyaluran amanah donatur, santunan yatim, program sosial, dan aksi kemanusiaan Yayasan Payung Berkah.",
+    "Dokumentasi foto penyaluran amanah donatur, santunan anak yatim, bantuan lansia, dan aksi kemanusiaan Yayasan Payung Berkah di Cakung, Jakarta Timur.",
+  keywords: [
+    "galeri kegiatan yayasan",
+    "dokumentasi santunan yatim",
+    "penyaluran bantuan jakarta timur",
+    "yayasan payung berkah cakung",
+  ],
+  alternates: {
+    canonical: "/galeri",
+  },
   openGraph: {
     title: "Galeri Dokumentasi & Rekam Jejak - Yayasan Payung Berkah",
     description:

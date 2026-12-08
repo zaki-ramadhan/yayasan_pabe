@@ -8,8 +8,24 @@ import { isZisCategory } from "@/lib/zisFilter";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Program Donasi",
-  description: "Temukan berbagai program donasi kemanusiaan, beasiswa anak yatim, tanggap bencana, dan pemberdayaan umat Yayasan Payung Berkah.",
+  title: "Program Donasi Online & Santunan Yatim",
+  description:
+    "Pilih program donasi online amanah untuk santunan anak yatim, beasiswa dhuafa, paket sembako, peduli lansia, dan bantuan bencana di Jakarta Timur & Indonesia.",
+  keywords: [
+    "program donasi",
+    "donasi anak yatim",
+    "beasiswa anak yatim",
+    "santunan yatim piatu",
+    "bantuan lansia dhuafa",
+    "paket sembako",
+    "bantuan bencana",
+    "wakaf al quran",
+    "donasi jakarta timur",
+    "cara menyalurkan sedekah untuk anak yatim",
+  ],
+  alternates: {
+    canonical: "/program",
+  },
   openGraph: {
     title: "Program Donasi - Yayasan Payung Berkah",
     description: "Temukan berbagai program donasi kemanusiaan, beasiswa anak yatim, tanggap bencana, dan pemberdayaan umat Yayasan Payung Berkah.",

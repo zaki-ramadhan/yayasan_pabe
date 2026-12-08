@@ -10,6 +10,9 @@ export const metadata = {
   title: "Ketentuan Donasi & Transaksi",
   description:
     "Prinsip syariat akad wakalah donasi dan zakat, bukti penerbitan e-Kwitansi, serta informasi batas minimum dan maksimum transaksi via Virtual Account dan QRIS.",
+  alternates: {
+    canonical: "/ketentuan-transaksi",
+  },
 };
 
 export default function KetentuanTransaksiPage() {

@@ -7,8 +7,21 @@ import { ArticleCardSkeleton } from "@/components/shared/ArticleCardSkeleton";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Berita & Artikel",
-  description: "Kumpulan artikel edukasi fiqih zakat, sedekah subuh, dan kabar penyaluran bantuan Yayasan Payung Berkah.",
+  title: "Berita, Edukasi Zakat & Artikel Sedekah",
+  description:
+    "Panduan fiqih zakat, keutamaan sedekah subuh, cara hitung fidyah, serta kabar penyaluran bantuan anak yatim dan dhuafa Yayasan Payung Berkah.",
+  keywords: [
+    "artikel zakat",
+    "edukasi sedekah",
+    "perbedaan zakat infak dan sedekah",
+    "keutamaan sedekah subuh",
+    "hukum sedekah tapi punya hutang",
+    "cara menghitung fidyah puasa",
+    "berita yayasan payung berkah",
+  ],
+  alternates: {
+    canonical: "/artikel",
+  },
   openGraph: {
     title: "Berita & Artikel - Yayasan Payung Berkah",
     description: "Kumpulan artikel edukasi fiqih zakat, sedekah subuh, dan kabar penyaluran bantuan Yayasan Payung Berkah.",

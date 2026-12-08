@@ -13,9 +13,23 @@ import { DashedDivider } from "@/components/ui/DashedDivider";
 export const revalidate = 300;
 
 export const metadata = {
-  title: "Tentang Kami",
+  title: "Tentang Kami & Legalitas Resmi",
   description:
-    "Profil lengkap, struktur dewan pengurus, legalitas resmi, dan visi misi Yayasan Payung Berkah (PABE). Hidup Berkah dengan Sedekah.",
+    "Profil, susunan pengurus, alamat resmi di Pulo Gebang, Cakung, Jakarta Timur, dan legalitas LKS berbadan hukum Yayasan Payung Berkah (PABE) mitra BAZNAS BAZIS DKI Jakarta.",
+  keywords: [
+    "yayasan payung berkah",
+    "pabe",
+    "yayasan cakung",
+    "yayasan pulo gebang",
+    "yayasan jakarta timur",
+    "lks jakarta timur",
+    "mitra baznas bazis dki jakarta",
+    "yayasan sosial resmi terdaftar di dki jakarta",
+    "alamat yayasan payung berkah rawa bebek",
+  ],
+  alternates: {
+    canonical: "/tentang-kami",
+  },
   openGraph: {
     title: "Tentang Kami - Yayasan Payung Berkah (PABE)",
     description:

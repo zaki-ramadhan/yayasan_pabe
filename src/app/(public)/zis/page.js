@@ -7,9 +7,25 @@ import { CampaignCardSkeleton } from "@/components/shared/CampaignCardSkeleton";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Program ZIS",
+  title: "Bayar Zakat, Infak & Sedekah Online (ZIS)",
   description:
-    "Penyaluran dana zakat, infak, dan sedekah terpercaya dan tepat sasaran kepada mustahik 8 asnaf binaan Yayasan Payung Berkah.",
+    "Salurkan zakat mal, zakat penghasilan, zakat fitrah, fidyah, infak jumat, dan sedekah subuh secara online via QRIS atau transfer bank ke mustahik 8 asnaf.",
+  keywords: [
+    "zakat",
+    "infak",
+    "sedekah",
+    "fidyah",
+    "bayar zakat online",
+    "zakat mal",
+    "zakat penghasilan bulanan",
+    "infak jumat",
+    "bayar fidyah online",
+    "cara bayar zakat lewat qris",
+    "penyaluran zakat jakarta timur",
+  ],
+  alternates: {
+    canonical: "/zis",
+  },
   openGraph: {
     title: "Program ZIS - Yayasan Payung Berkah",
     description:

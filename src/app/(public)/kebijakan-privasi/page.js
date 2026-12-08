@@ -4,6 +4,9 @@ export const metadata = {
   title: "Kebijakan Privasi",
   description:
     "Komitmen perlindungan data pribadi donatur, transparansi pemrosesan, dan kepatuhan penuh terhadap Undang-Undang Perlindungan Data Pribadi (UU PDP No. 27/2022).",
+  alternates: {
+    canonical: "/kebijakan-privasi",
+  },
 };
 
 const PRIVACY_SECTIONS = [

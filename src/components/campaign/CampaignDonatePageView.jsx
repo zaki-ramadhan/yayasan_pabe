@@ -28,6 +28,13 @@ export async function buildCampaignDonateMetadata(slug) {
     description: isZakat
       ? `Tunaikan zakat Anda untuk ${campaign.title} melalui Yayasan Payung Berkah. Bersihkan harta, hadirkan manfaat.`
       : `Salurkan donasi Anda untuk ${campaign.title} melalui Yayasan Payung Berkah. Hidup Berkah dengan Sedekah.`,
+    alternates: {
+      canonical: getCampaignDetailHref(campaign),
+    },
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

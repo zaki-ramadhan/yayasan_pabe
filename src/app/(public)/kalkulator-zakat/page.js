@@ -5,9 +5,29 @@ import { ZakatCalculator } from "@/components/modules/ZakatCalculator";
 export const revalidate = 300;
 
 export const metadata = {
-  title: "Kalkulator Zakat",
+  title: "Kalkulator Zakat Penghasilan, Maal & Emas",
   description:
-    "Alat bantu perhitungan zakat secara mudah dan akurat. Gunakan kalkulator ini untuk mengetahui kewajiban zakat maal, penghasilan, perusahaan, perdagangan, dan emas sesuai syariat.",
+    "Hitung kewajiban zakat penghasilan bulanan, zakat maal, tabungan, perdagangan, dan emas dengan mudah sesuai nisab syariat. Ketahui gaji berapa wajib bayar zakat.",
+  keywords: [
+    "kalkulator zakat",
+    "cara hitung zakat",
+    "cara hitung zakat gaji bulanan",
+    "gaji berapa wajib bayar zakat",
+    "berapa persen zakat penghasilan",
+    "hitung zakat emas dan tabungan",
+    "zakat maal",
+    "nisab zakat terbaru",
+  ],
+  alternates: {
+    canonical: "/kalkulator-zakat",
+  },
+  openGraph: {
+    title: "Kalkulator Zakat Penghasilan, Maal & Emas - Yayasan Payung Berkah",
+    description:
+      "Alat bantu hitung zakat penghasilan, maal, tabungan, dan emas secara akurat sesuai syariat.",
+    url: "/kalkulator-zakat",
+    type: "website",
+  },
 };
 
 export default async function KalkulatorZakatPage() {

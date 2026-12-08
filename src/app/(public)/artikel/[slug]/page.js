@@ -9,6 +9,8 @@ import { formatDate } from "@/lib/formatters";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { ArticleActionBar } from "@/components/modules/ArticleActionBar";
 import { RelatedArticles } from "@/components/modules/RelatedArticles";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { buildArticleJsonLd, buildBreadcrumbJsonLd } from "@/lib/seo";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
@@ -16,15 +18,26 @@ export async function generateMetadata({ params }) {
   if (!article) return { title: "Artikel Tidak Ditemukan" };
 
   const ogImage = article.bannerUrl || "/img/branding/logo-ypabe.webp";
+  const canonicalUrl = `/artikel/${slug}`;
 
   return {
     title: article.title,
     description: article.excerpt,
+    keywords: [
+      article.title,
+      article.category,
+      "artikel zakat",
+      "sedekah",
+      "yayasan payung berkah",
+    ].filter(Boolean),
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt,
       type: "article",
-      url: `/artikel/${slug}`,
+      url: canonicalUrl,
       images: [
         {
           url: ogImage,
@@ -54,8 +67,17 @@ export default async function ArticleDetailPage({ params }) {
     notFound();
   }
 
+  const articleJsonLd = buildArticleJsonLd(article, slug);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Beranda", path: "/" },
+    { name: "Berita & Artikel", path: "/artikel" },
+    { name: article.title, path: `/artikel/${slug}` },
+  ]);
+
   return (
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-5">
+      <JsonLd data={articleJsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
       <BackLink
         href="/artikel"
         label="Kembali ke Berita &amp; Artikel"

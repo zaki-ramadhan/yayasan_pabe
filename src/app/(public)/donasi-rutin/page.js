@@ -5,8 +5,23 @@ import { RoutineDonationForm } from "@/components/routine-donation/RoutineDonati
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Donasi Rutin (Sedekah Subuh & Bulanan)",
-  description: "Atur jadwal sedekah subuh, infak jumat, atau donasi bulanan rutin untuk pendidikan anak yatim dan dhuafa.",
+  title: "Donasi Rutin, Sedekah Subuh & Infak Jumat",
+  description:
+    "Atur jadwal sedekah subuh, infak jumat, atau donasi rutin bulanan mulai Rp10.000 untuk santunan anak yatim, lansia, dan dhuafa secara amanah.",
+  keywords: [
+    "donasi rutin",
+    "sedekah subuh",
+    "sedekah subuh online",
+    "infak jumat",
+    "sedekah tiap hari",
+    "donasi mulai 10 ribu",
+    "sedekah subuh transfer ke mana",
+    "cara sedekah tiap hari otomatis",
+    "sedekah atas nama orang tua",
+  ],
+  alternates: {
+    canonical: "/donasi-rutin",
+  },
 };
 
 export default async function DonasiRutinPage() {

@@ -4,6 +4,8 @@ import { getCampaignBySlug, getCampaignDonationStats } from "@/services/campaign
 import { calculateProgress, calculateDaysLeft } from "@/lib/formatters";
 import { getCampaignDetailHref, isZisCampaign } from "@/lib/zisFilter";
 import { CampaignDetailCoordinator } from "@/components/campaign/CampaignDetailCoordinator";
+import { JsonLd } from "@/components/shared/JsonLd";
+import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
 /**
  * Membangun metadata OpenGraph/Twitter untuk halaman detail program donasi & ZIS.
@@ -15,10 +17,25 @@ export async function buildCampaignDetailMetadata(slug) {
 
   const ogImage = campaign.bannerUrl || "/img/branding/logo-ypabe.webp";
   const canonicalUrl = getCampaignDetailHref(campaign);
+  const categoryName = campaign.category?.name;
+  const keywords = [
+    campaign.title,
+    categoryName,
+    campaign.location,
+    "donasi online",
+    "sedekah online",
+    "zakat online",
+    "yayasan payung berkah",
+    "jakarta timur",
+  ].filter(Boolean);
 
   return {
     title: campaign.title,
     description: campaign.excerpt,
+    keywords,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: campaign.title,
       description: campaign.excerpt,
@@ -74,9 +91,18 @@ export async function CampaignDetailPageView({ slug, enforceMode = null }) {
     campaign.donorCount > 0 ||
     campaign.collectedAmount > 0 ||
     (Array.isArray(campaign.recentDonors) && campaign.recentDonors.length > 0);
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: "Beranda", path: "/" },
+    {
+      name: isZis ? "Program ZIS" : "Program Donasi",
+      path: isZis ? "/zis" : "/program",
+    },
+    { name: campaign.title, path: getCampaignDetailHref(campaign) },
+  ]);
 
   return (
     <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 pb-24 lg:pb-12">
+      <JsonLd data={breadcrumbJsonLd} />
       <Breadcrumb
         items={[
           { label: "Beranda", href: "/" },

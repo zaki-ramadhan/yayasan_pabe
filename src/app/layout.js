@@ -5,6 +5,8 @@ import { OfflineStatusBanner } from "@/components/shared/OfflineStatusBanner";
 import { NavigationProgressBar } from "@/components/shared/NavigationProgressBar";
 import "./globals.css";
 
+import { SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -29,42 +31,53 @@ const crustaceans = localFont({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://yayasanpabe.org";
-
 export const metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "./",
+  },
   title: {
     default: "Yayasan Payung Berkah | PABE",
     template: "%s | Yayasan Payung Berkah",
   },
   description:
-    "Platform resmi donasi, zakat, infak, sedekah, dan wakaf Yayasan Payung Berkah (PABE). Hidup Berkah dengan Sedekah.",
+    "Platform resmi donasi online, zakat, infak, sedekah subuh, dan wakaf Yayasan Payung Berkah (PABE) di Cakung, Jakarta Timur. Amanah, transparan, dan mudah via QRIS atau transfer bank.",
   keywords: [
-    "donasi online",
-    "zakat online",
-    "sedekah subuh",
+    "donasi",
+    "zakat",
+    "sedekah",
+    "infak",
     "wakaf",
+    "donasi online",
+    "bayar zakat online",
+    "sedekah subuh",
+    "kalkulator zakat",
+    "santunan anak yatim",
+    "donasi lansia dhuafa",
     "yayasan payung berkah",
     "pabe",
+    "yayasan cakung",
+    "yayasan jakarta timur",
+    "yayasan anak yatim jakarta timur",
+    "tempat donasi online yang amanah",
     "hidup berkah dengan sedekah",
-    "kalkulator zakat",
   ],
   authors: [{ name: "Yayasan Payung Berkah (PABE)" }],
   icons: {
-    icon: "/img/branding/logo-ypabe.webp",
-    shortcut: "/img/branding/logo-ypabe.webp",
-    apple: "/img/branding/logo-ypabe.webp",
+    icon: DEFAULT_OG_IMAGE,
+    shortcut: DEFAULT_OG_IMAGE,
+    apple: DEFAULT_OG_IMAGE,
   },
   openGraph: {
     title: "Yayasan Payung Berkah | PABE",
     description:
-      "Salurkan kepedulian Anda untuk masa depan anak yatim, dakwah Al-Qur'an, dan aksi kemanusiaan. Hidup Berkah dengan Sedekah.",
+      "Salurkan kepedulian Anda untuk masa depan anak yatim, lansia dhuafa, dakwah Al-Qur'an, dan aksi kemanusiaan bersama Yayasan Payung Berkah Jakarta Timur.",
     siteName: "Yayasan Payung Berkah",
     locale: "id_ID",
     type: "website",
     images: [
       {
-        url: "/img/branding/logo-ypabe.webp",
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
         alt: "Logo Yayasan Payung Berkah",
@@ -74,8 +87,9 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Yayasan Payung Berkah | PABE",
-    description: "Salurkan kepedulian Anda untuk masa depan anak yatim dan aksi kemanusiaan.",
-    images: ["/img/branding/logo-ypabe.webp"],
+    description:
+      "Salurkan donasi, zakat, infak, dan sedekah Anda untuk anak yatim dan aksi kemanusiaan.",
+    images: [DEFAULT_OG_IMAGE],
   },
   robots: {
     index: true,

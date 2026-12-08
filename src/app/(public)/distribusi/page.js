@@ -11,9 +11,19 @@ import { getBeneficiaryStats, getAllBeneficiaries } from "@/services/beneficiary
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Laporan Distribusi Penyaluran",
+  title: "Laporan Distribusi & Penyaluran Donasi",
   description:
-    "Laporan pertanggungjawaban penyaluran dana, grafik distribusi berkala, dan transparansi penerima manfaat Yayasan Payung Berkah.",
+    "Bukti penyaluran dana, grafik tren distribusi berkala, dan direktori penerima manfaat anak yatim serta lansia dhuafa binaan Yayasan Payung Berkah Jakarta Timur.",
+  keywords: [
+    "laporan penyaluran donasi",
+    "bukti distribusi bantuan",
+    "transparansi dana zakat sedekah",
+    "penerima manfaat yatim dhuafa",
+    "penyaluran bantuan jakarta timur",
+  ],
+  alternates: {
+    canonical: "/distribusi",
+  },
   openGraph: {
     title: "Laporan Distribusi Penyaluran - Yayasan Payung Berkah",
     description:

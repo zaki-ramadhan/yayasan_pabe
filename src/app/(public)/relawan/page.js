@@ -4,8 +4,18 @@ import { VolunteerPerksList } from "@/components/volunteer/VolunteerPerksList";
 import { PageHeader } from "@/components/shared/PageHeader";
 
 export const metadata = {
-  title: "Gabung Jadi Relawan Aksi",
-  description: "Daftarkan diri Anda sebagai relawan aksi kemanusiaan dan pendidikan anak yatim Yayasan Payung Berkah.",
+  title: "Daftar Relawan Aksi Sosial & Kemanusiaan",
+  description:
+    "Gabung menjadi relawan aksi kemanusiaan, santunan anak yatim, dan pendampingan lansia dhuafa bersama Yayasan Payung Berkah di Jakarta Timur.",
+  keywords: [
+    "daftar relawan",
+    "relawan sosial jakarta timur",
+    "cara daftar relawan sosial kemanusiaan",
+    "volunteer yayasan anak yatim",
+  ],
+  alternates: {
+    canonical: "/relawan",
+  },
 };
 
 export default function RelawanPage() {

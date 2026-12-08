@@ -6,8 +6,19 @@ import { resolveZakatCheckoutFlow } from "@/lib/zakat/calculations";
 import { getCampaignDetailHref } from "@/lib/zisFilter";
 
 export const metadata = {
-  title: "Tunaikan Zakat Maal & Fitrah",
-  description: "Salurkan kewajiban zakat penghasilan, maal, emas, perdagangan, dan fitrah Anda secara amanah melalui Yayasan Payung Berkah.",
+  title: "Bayar Zakat Maal, Penghasilan & Fitrah Online",
+  description:
+    "Salurkan kewajiban zakat penghasilan, maal, emas, perdagangan, dan fitrah Anda secara amanah via QRIS atau transfer bank melalui Yayasan Payung Berkah.",
+  keywords: [
+    "bayar zakat online",
+    "bayar zakat lewat qris",
+    "zakat penghasilan bulanan",
+    "zakat maal",
+    "zakat fitrah online",
+  ],
+  alternates: {
+    canonical: "/zakat/bayar",
+  },
 };
 
 export default async function ZakatBayarPage({ searchParams }) {
