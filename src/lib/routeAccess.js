@@ -7,6 +7,7 @@ export const SUPER_ADMIN_ONLY_PREFIXES = [
   "/admin/pengguna",
   "/admin/pengaturan",
   "/admin/penyimpanan",
+  "/admin/test-email",
 ];
 
 export const STAFF_ALLOWED_ROLES = [

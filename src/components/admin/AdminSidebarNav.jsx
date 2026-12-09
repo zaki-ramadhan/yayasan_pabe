@@ -48,7 +48,7 @@ import { CodeCircleIcon as CodeCircleBold } from "@solar-icons/react/bold/code-c
 import { USER_ROLES } from "@/services/authService";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { cn } from "@/lib/utils";
-import { isInfrastructureEmail } from "@/lib/infrastructureConstants";
+import { isDeveloperEmail, isInfrastructureEmail } from "@/lib/infrastructureConstants";
 import { useStorageAlert } from "@/hooks/useStorageAlert";
 
 const ADMIN_NAV_GROUPS = [
@@ -90,6 +90,8 @@ export function AdminSidebarNav({
   const userEmail = (currentUser?.email || "").toLowerCase().trim();
   const isInfrastructureAdmin =
     isSuperAdmin && isInfrastructureEmail(userEmail);
+  const isDeveloperAdmin =
+    isSuperAdmin && isDeveloperEmail(userEmail);
 
   const navGroups = [
     ...ADMIN_NAV_GROUPS,
@@ -129,6 +131,16 @@ export function AdminSidebarNav({
                 activeIcon: CodeCircleBold,
                 isExternal: true,
               },
+              ...(isDeveloperAdmin
+                ? [
+                    {
+                      href: "/admin/test-email",
+                      label: "Test Email Sistem",
+                      icon: ChatRoundDotsLine,
+                      activeIcon: ChatRoundDotsBold,
+                    },
+                  ]
+                : []),
             ],
           },
         ]

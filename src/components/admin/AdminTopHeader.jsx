@@ -39,6 +39,7 @@ const ADMIN_PAGE_TITLES = {
   "/admin/pengguna": "Kelola Pengurus",
   "/admin/pengaturan": "Pengaturan Yayasan",
   "/admin/penyimpanan": "Penyimpanan Berkas",
+  "/admin/test-email": "Test Email Sistem",
 };
 
 export function AdminTopHeader({
