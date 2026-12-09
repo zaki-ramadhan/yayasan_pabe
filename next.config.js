@@ -61,6 +61,10 @@ const nextConfig = {
       },
       {
         protocol: "https",
+        hostname: "cdn.payungberkah.or.id",
+      },
+      {
+        protocol: "https",
         hostname: "**.r2.dev",
       },
       {

@@ -96,7 +96,7 @@ let hasEnsuredR2Logo = false;
  */
 export async function getPublicEmailLogoUrl() {
   if (process.env.NODE_ENV === "test" || process.env.VITEST) {
-    return "https://pub-d695853be49c485484cd7799dc192352.r2.dev/branding/logo-ypabe.png";
+    return "https://cdn.payungberkah.or.id/branding/logo-ypabe.png";
   }
 
   if (process.env.EMAIL_LOGO_URL) {
@@ -104,7 +104,7 @@ export async function getPublicEmailLogoUrl() {
   }
 
   const r2PublicUrl = (
-    process.env.R2_PUBLIC_URL || "https://pub-d695853be49c485484cd7799dc192352.r2.dev"
+    process.env.R2_PUBLIC_URL || "https://cdn.payungberkah.or.id"
   ).replace(/\/+$/, "");
   const logoKey = "branding/logo-ypabe.png";
   const defaultUrl = `${r2PublicUrl}/${logoKey}`;

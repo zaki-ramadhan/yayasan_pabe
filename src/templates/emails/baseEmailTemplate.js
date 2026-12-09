@@ -19,7 +19,7 @@ export function buildBaseEmailHtml({ title, contentHtml, logoUrl }) {
   const safeLogoUrl =
     logoUrl ||
     process.env.EMAIL_LOGO_URL ||
-    `${(process.env.R2_PUBLIC_URL || "https://pub-d695853be49c485484cd7799dc192352.r2.dev").replace(/\/+$/, "")}/branding/logo-ypabe.png`;
+    `${(process.env.R2_PUBLIC_URL || "https://cdn.payungberkah.or.id").replace(/\/+$/, "")}/branding/logo-ypabe.png`;
 
   return `
 <!DOCTYPE html>
