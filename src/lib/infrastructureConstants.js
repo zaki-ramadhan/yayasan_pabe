@@ -5,6 +5,7 @@
 export const INFRASTRUCTURE_EMAILS = [
   "zakiram4dhan@gmail.com",
   "piscokpiscok2610@gmail.com",
+  "yayasanpayungberkah@gmail.com",
 ];
 
 /**
