@@ -11,6 +11,7 @@ import { enqueueNotification } from "@/services/notificationQueueService";
 import { processNotificationQueue } from "@/services/notificationWorkerService";
 import { NOTIFICATION_TYPE } from "@/lib/notificationConstants";
 import { getCampaignDetailHref } from "@/lib/zisFilter";
+import { formatRoutineSchedule } from "@/data/routineDonation";
 
 /**
  * Executes routine donation schedules: creates invoices and enqueues notification tasks to PostgreSQL queue,
@@ -131,13 +132,27 @@ export async function processScheduledRoutineDonations({
       let actionUrl = `${baseUrl}/donasi-rutin`;
 
       if (routine.routineType === "AUTO_DONATION" && !forceRoutineId && typeof prisma?.donation?.findMany === "function") {
+        const lastPauseLog =
+          typeof prisma?.activityLog?.findFirst === "function"
+            ? await prisma.activityLog.findFirst({
+                where: {
+                  targetType: "RoutineDonation",
+                  targetId: routine.id,
+                  action: "ROUTINE_AUTO_PAUSED",
+                },
+                orderBy: { createdAt: "desc" },
+                select: { createdAt: true },
+              })
+            : null;
+
         const recentInvoices = await prisma.donation.findMany({
           where: {
             idempotencyKey: { startsWith: `ROUTINE_EXEC_${routine.id}_` },
+            ...(lastPauseLog?.createdAt ? { createdAt: { gt: lastPauseLog.createdAt } } : {}),
           },
           orderBy: { createdAt: "desc" },
           take: 3,
-          select: { id: true, status: true, invoiceId: true },
+          select: { id: true, status: true, invoiceId: true, amount: true, createdAt: true },
         });
 
         const isConsecutiveUnpaid =
@@ -167,6 +182,9 @@ export async function processScheduledRoutineDonations({
                 to: routine.donorEmail,
                 donorName: routine.donorName,
                 programTitle: routine.programTitle,
+                amount: routine.amount,
+                frequencyText: formatRoutineSchedule(routine),
+                unpaidInvoices: recentInvoices,
                 resumeUrl,
               });
             } catch (pauseErr) {

@@ -477,6 +477,9 @@ export async function sendRoutinePausedDueToUnpaidEmail({
   to,
   donorName,
   programTitle,
+  amount = 0,
+  frequencyText = "",
+  unpaidInvoices = [],
   resumeUrl,
 }) {
   const logoUrl = await getPublicEmailLogoUrl();
@@ -484,6 +487,9 @@ export async function sendRoutinePausedDueToUnpaidEmail({
   const html = buildRoutinePausedDueToUnpaidEmailHtml({
     donorName,
     programTitle,
+    amount,
+    frequencyText,
+    unpaidInvoices,
     resumeUrl,
     logoUrl,
   });
