@@ -80,7 +80,7 @@ export function HomeHero({ defaultCampaignSlug }) {
               </h1>
 
               <p className="text-base text-slate-800 leading-relaxed max-w-xl font-normal -mt-1 sm:-mt-2">
-                Yayasan PABE mengelola dan menyalurkan dana amanah untuk pembinaan hafalan Al-Qur&apos;an, kemandirian anak yatim, dan bantuan kemanusiaan secara transparan.
+                Yayasan Payung Berkah mengelola dan menyalurkan dana amanah untuk pembinaan hafalan Al-Qur&apos;an, kemandirian anak yatim, dan bantuan kemanusiaan secara transparan.
               </p>
             </div>
 

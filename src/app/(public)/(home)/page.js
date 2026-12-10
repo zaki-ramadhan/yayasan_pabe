@@ -28,7 +28,7 @@ export const metadata = {
     absolute: "Yayasan Payung Berkah | Donasi, Zakat & Santunan Yatim Jakarta Timur",
   },
   description:
-    "Salurkan donasi online, zakat, infak, dan sedekah subuh secara amanah bersama Yayasan Payung Berkah (PABE) di Cakung, Jakarta Timur untuk anak yatim, lansia, dan dhuafa.",
+    "Salurkan donasi online, zakat, infak, dan sedekah subuh secara amanah bersama Yayasan Payung Berkah di Cakung, Jakarta Timur untuk anak yatim, lansia, dan dhuafa.",
   alternates: {
     canonical: "/",
   },

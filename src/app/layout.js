@@ -37,11 +37,11 @@ export const metadata = {
     canonical: "./",
   },
   title: {
-    default: "Yayasan Payung Berkah | PABE",
+    default: "Yayasan Payung Berkah (PABE)",
     template: "%s | Yayasan Payung Berkah",
   },
   description:
-    "Platform resmi donasi online, zakat, infak, sedekah subuh, dan wakaf Yayasan Payung Berkah (PABE) di Cakung, Jakarta Timur. Amanah, transparan, dan mudah via QRIS atau transfer bank.",
+    "Platform resmi donasi online, zakat, infak, sedekah subuh, dan wakaf Yayasan Payung Berkah di Cakung, Jakarta Timur. Amanah, transparan, dan mudah via QRIS atau transfer bank.",
   keywords: [
     "donasi",
     "zakat",
@@ -63,13 +63,8 @@ export const metadata = {
     "hidup berkah dengan sedekah",
   ],
   authors: [{ name: "Yayasan Payung Berkah (PABE)" }],
-  icons: {
-    icon: DEFAULT_OG_IMAGE,
-    shortcut: DEFAULT_OG_IMAGE,
-    apple: DEFAULT_OG_IMAGE,
-  },
   openGraph: {
-    title: "Yayasan Payung Berkah | PABE",
+    title: "Yayasan Payung Berkah (PABE)",
     description:
       "Salurkan kepedulian Anda untuk masa depan anak yatim, lansia dhuafa, dakwah Al-Qur'an, dan aksi kemanusiaan bersama Yayasan Payung Berkah Jakarta Timur.",
     siteName: "Yayasan Payung Berkah",
@@ -86,7 +81,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yayasan Payung Berkah | PABE",
+    title: "Yayasan Payung Berkah (PABE)",
     description:
       "Salurkan donasi, zakat, infak, dan sedekah Anda untuk anak yatim dan aksi kemanusiaan.",
     images: [DEFAULT_OG_IMAGE],
