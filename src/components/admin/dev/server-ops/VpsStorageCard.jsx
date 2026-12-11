@@ -110,7 +110,7 @@ export function VpsStorageCard({ system, backups }) {
             >
               <CardIcon
                 style={{ color: card.radialColor }}
-                className="absolute -right-6 -bottom-6 w-20 h-20 sm:w-24 sm:h-24 -rotate-12 opacity-[0.10]"
+                className="absolute -right-7 -bottom-7 w-20 h-20 sm:w-24 sm:h-24 -rotate-12 opacity-[0.06]"
               />
             </div>
 
