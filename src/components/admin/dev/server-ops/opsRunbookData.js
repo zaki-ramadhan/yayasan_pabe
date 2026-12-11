@@ -52,11 +52,10 @@ docker system df`,
   },
   {
     id: "prune-images",
-    title: "3. Bersihkan Image Lama & Cache Aman (Build Tetap Cepat)",
+    title: "3. Bersihkan Image Lama & Cache Aman (Retensi 24 Jam)",
     description:
-      "Hapus image <none> dan build cache di atas 7 hari agar build tetap cepat.",
-    command: `# Hapus image bekas build lama (<none>) lalu pangkas cache di atas 7 hari
-docker image prune -f && docker builder prune -f --filter "until=168h"`,
+      "Hapus image tak terpakai dan pangkas build cache di atas 24 jam agar rollback tetap cepat.",
+    command: `docker image prune -af && docker builder prune -f --filter "until=24h"`,
   },
   {
     id: "docker-logs",

@@ -108,11 +108,8 @@ cd /var/www/app/ && git pull origin master && docker compose build web && docker
 
 ### Bersih-Bersih Image & Build Cache Aman (Setelah Build)
 ```bash
-# Hapus image bekas build lama (<none>) setiap habis deploy
-docker image prune -f
-
-# Seminggu sekali: hapus build cache yang lebih tua dari 7 hari (cache pnpm tetap aman)
-docker builder prune -f --filter "until=168h"
+# Hapus image tak terpakai dan pangkas build cache di atas 24 jam agar rollback tetap cepat
+docker image prune -af && docker builder prune -f --filter "until=24h"
 ```
 
 > **PERINGATAN KERAS:** Jangan pernah menjalankan `docker volume prune` atau `docker system prune --volumes` saat container `yayasan-db` sedang berhenti/mati, karena perintah tersebut akan menghapus volume `postgres_data` secara permanen!
