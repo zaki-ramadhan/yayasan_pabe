@@ -1,6 +1,7 @@
 import {
   S3Client,
   PutObjectCommand,
+  GetObjectCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
   ListObjectsV2Command,
@@ -444,4 +445,26 @@ export async function createPresignedUploadUrl({
     url: finalUrl,
     mimeType: normalizedMime,
   };
+}
+
+/**
+ * Generate a short-lived presigned GET URL for private/internal R2 object downloads.
+ * @param {string} key
+ * @param {{ expiresIn?: number, downloadFilename?: string }} [options]
+ */
+export async function createPresignedDownloadUrl(key, { expiresIn = 300, downloadFilename } = {}) {
+  if (!key || typeof key !== "string") {
+    throw new Error("Key objek R2 tidak valid.");
+  }
+
+  const client = getR2Client();
+  const command = new GetObjectCommand({
+    Bucket: bucketName,
+    Key: key,
+    ...(downloadFilename
+      ? { ResponseContentDisposition: `attachment; filename="${downloadFilename.replace(/"/g, "")}"` }
+      : {}),
+  });
+
+  return getSignedUrl(client, command, { expiresIn });
 }

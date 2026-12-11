@@ -113,7 +113,7 @@ export function AdminSidebarNav({
             items: [
               {
                 href: "/admin/penyimpanan",
-                label: "Penyimpanan Berkas",
+                label: "Penyimpanan",
                 icon: ServerPathLine,
                 activeIcon: ServerPathBold,
               },
@@ -138,6 +138,12 @@ export function AdminSidebarNav({
                       label: "Test Email Sistem",
                       icon: ChatRoundDotsLine,
                       activeIcon: ChatRoundDotsBold,
+                    },
+                    {
+                      href: "/admin/server-ops",
+                      label: "Server & Backup",
+                      icon: ServerPathLine,
+                      activeIcon: ServerPathBold,
                     },
                   ]
                 : []),
@@ -180,7 +186,7 @@ export function AdminSidebarNav({
         </Link>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 py-2 space-y-1 sidebar-scrollbar">
+      <div className="flex-1 overflow-y-auto px-3 pt-2 pb-10 space-y-1 sidebar-scrollbar">
         {navGroups.map((group, index) => {
           return (
             <div key={group.title} className="space-y-0.5">

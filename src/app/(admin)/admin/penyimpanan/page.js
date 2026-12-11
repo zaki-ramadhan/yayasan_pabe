@@ -2,7 +2,7 @@ import { getStorageOverview } from "@/services/adminStorageService";
 import { AdminStorageManager } from "@/components/admin/storage/AdminStorageManager";
 
 export const metadata = {
-  title: "Penyimpanan Berkas",
+  title: "Penyimpanan",
   description: "Kelola kuota penyimpanan dan pembersihan berkas tidak terpakai.",
 };
 
