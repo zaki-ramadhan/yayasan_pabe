@@ -27,6 +27,7 @@
 !AGENTS.md
 !CLAUDE.md
 !public/documents/*.md
+!docs/SERVER_OPS_AND_BACKUP.md
 
 # private & confidential documents (legal, internal assets, bank statements)
 /private-docs/
