@@ -4,7 +4,7 @@ export const DB_BACKUP_RUNBOOK = [
     title: "1. Setup Cron Backup Otomatis (02.00 WIB)",
     description:
       "Aktifkan backup otomatis setiap pukul 02.00 WIB (butuh rclone 'r2' atau awscli).",
-    command: `chmod +x scripts/backup-db.sh scripts/restore-db.sh
+    command: `cd /var/www/app && chmod +x scripts/backup-db.sh scripts/restore-db.sh
 crontab -e
 # Tambahkan baris ini di bagian paling bawah:
 0 2 * * * cd /var/www/app && /bin/bash scripts/backup-db.sh >> ~/backup-yayasan.log 2>&1`,

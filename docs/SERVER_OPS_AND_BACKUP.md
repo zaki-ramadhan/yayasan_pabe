@@ -22,7 +22,7 @@ Dokumen ini adalah *runbook* darurat yang disimpan di Git agar tetap dapat diaks
    ```
 2. Beri izin eksekusi pada script repo:
    ```bash
-   chmod +x scripts/backup-db.sh scripts/restore-db.sh
+   cd /var/www/app && chmod +x scripts/backup-db.sh scripts/restore-db.sh
    ```
 3. Uji coba backup manual satu kali:
    ```bash
