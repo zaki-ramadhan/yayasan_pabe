@@ -28,6 +28,7 @@ export function AdminInstagramAccountCard({ profile, onSaveProfile }) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState(null);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
   const [avatarUploadProgress, setAvatarUploadProgress] = useState(0);
@@ -172,12 +173,14 @@ export function AdminInstagramAccountCard({ profile, onSaveProfile }) {
                   isUploadingAvatar && "opacity-60 pointer-events-none"
                 )} aria-label="Ganti foto avatar"
               >
-                {avatarUrl ? (
+                {avatarUrl && failedAvatarSrc !== avatarUrl ? (
                   <Image
                     src={avatarUrl}
                     alt={displayName || "Avatar"}
                     fill
                     sizes="80px"
+                    unoptimized={typeof avatarUrl === "string" && !avatarUrl.startsWith("/")}
+                    onError={() => setFailedAvatarSrc(avatarUrl)}
                     className="object-cover"
                   />
                 ) : (

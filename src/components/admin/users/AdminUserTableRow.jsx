@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { TableRow, TableCell } from "@/components/ui/Table";
 import { Badge, RoleBadge } from "@/components/ui/Badge";
@@ -20,6 +21,8 @@ export function AdminUserTableRow({
 }) {
   const isSelf = currentUser?.id === user.id;
   const avatarUrl = resolveStaffAvatar(resolveUserAvatar(user) || user.avatar, user.gender);
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState(null);
+  const showAvatar = Boolean(avatarUrl && failedAvatarSrc !== avatarUrl);
 
   // Privasi Kontak Pengurus: Nomor telepon selalu disensor di tabel umum untuk mencegah intipan layar
   const displayPhone = user.phone ? maskPhone(user.phone) : "-";
@@ -29,7 +32,7 @@ export function AdminUserTableRow({
       <TableCell className="py-3 px-4 w-64 max-w-xs align-middle">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center text-xs font-medium text-slate-600">
-            {avatarUrl ? (
+            {showAvatar ? (
               <Image
                 src={avatarUrl}
                 alt={user.name}
@@ -37,6 +40,7 @@ export function AdminUserTableRow({
                 height={32}
                 unoptimized={typeof avatarUrl === "string" && !avatarUrl.startsWith("/")}
                 referrerPolicy="no-referrer"
+                onError={() => setFailedAvatarSrc(avatarUrl)}
                 className="w-full h-full object-cover"
               />
             ) : (

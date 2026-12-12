@@ -6,6 +6,7 @@ import { VideoFrameIcon as VideoIcon } from "@solar-icons/react/line-duotone/vid
 import { YouTubeIcon } from "@/components/icons/SocialIcons";
 import { formatRupiah, formatDate } from "@/lib/formatters";
 import { SafeImage } from "@/components/ui/SafeImage";
+import { ImageFallback } from "@/components/ui/ImageFallback";
 import { VideoThumbnail } from "@/components/shared/VideoThumbnail";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/Dialog";
 import { VideoPlayer } from "@/components/shared/VideoPlayer";
@@ -20,6 +21,7 @@ import { isVideoUrl, isYouTubeUrl, getYouTubeThumbnail } from "@/lib/galleryGrou
  */
 export function CampaignUpdateItem({ update }) {
   const [activeVideoUrl, setActiveVideoUrl] = useState(null);
+  const [failedThumbs, setFailedThumbs] = useState({});
 
   let mediaList = [];
   if (Array.isArray(update.images)) {
@@ -76,13 +78,18 @@ export function CampaignUpdateItem({ update }) {
                   aria-label={`Tonton video dokumentasi ${update.title}`}
                   className="group relative block w-full aspect-video rounded-lg overflow-hidden border border-slate-200 bg-slate-900 text-left cursor-pointer hover:border-slate-300 transition-colors"
                 >
-                  {isYt && ytThumb ? (
+                  {isYt && ytThumb && !failedThumbs[ytThumb] ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={ytThumb}
                       alt={`Dokumentasi ${update.title} ${idx + 1}`}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      onError={() =>
+                        setFailedThumbs((prev) => ({ ...prev, [ytThumb]: true }))
+                      }
                     />
+                  ) : isYt && ytThumb ? (
+                    <ImageFallback alt={`Dokumentasi ${update.title} ${idx + 1}`} />
                   ) : (
                     <VideoThumbnail
                       src={mediaUrl}

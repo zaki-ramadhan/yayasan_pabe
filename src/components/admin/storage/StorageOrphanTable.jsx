@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { TrashBinTrashIcon as Trash2 } from "@solar-icons/react/line-duotone/trash-bin-trash";
-import { FileCorruptedIcon as FileQuestion } from "@solar-icons/react/line-duotone/file-corrupted";
+import { StorageThumbPreview } from "./StorageThumbPreview";
 import {
   Table,
   TableContainer,
@@ -126,22 +125,13 @@ export function StorageOrphanTable({
                     </TableCell>
 
                     <TableCell>
-                      <div className="w-12 h-12 rounded-md bg-slate-100 overflow-hidden relative border border-slate-200 shrink-0">
-                        {item.url ? (
-                          <Image
-                            src={item.url}
-                            alt={filename}
-                            fill
-                            className="object-cover"
-                            sizes="48px"
-                            unoptimized
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-slate-400">
-                            <FileQuestion className="w-4 h-4" />
-                          </div>
-                        )}
-                      </div>
+                      <StorageThumbPreview
+                        itemKey={item.key}
+                        url={item.url}
+                        alt={filename}
+                        sizeClass="w-12 h-12"
+                        sizes="48px"
+                      />
                     </TableCell>
 
                     <TableCell className="max-w-[260px] sm:max-w-xs md:max-w-md">

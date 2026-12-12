@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { ORG_PROFILE } from "@/data/orgProfile";
 
 /**
@@ -29,16 +29,11 @@ export function TeamAvatarStack({
             key={leader.id || leader.name || idx}
             className="relative w-6 h-6 sm:w-7 sm:h-7 rounded-full overflow-hidden ring-2 ring-white bg-slate-200 shrink-0 shadow-2xs"
           >
-            <Image
+            <SafeImage
               src={leader.image}
               alt={leader.name}
               fill
               sizes="28px"
-              unoptimized={
-                typeof leader.image === "string" &&
-                !leader.image.startsWith("/") &&
-                !leader.image.includes("lh3.googleusercontent.com")
-              }
               className="object-cover"
             />
           </div>

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { AltArrowRightIcon } from "@solar-icons/react/linear/alt-arrow-right";
 
 /**
@@ -13,16 +13,11 @@ export function LeaderItem({ leader }) {
   return (
     <div className="flex items-start gap-3.5 group">
       <div className="relative w-12 h-12 rounded-full overflow-hidden shrink-0 border border-slate-200 bg-slate-100 shadow-2xs">
-        <Image
+        <SafeImage
           src={leader.image}
           alt={leader.name}
           fill
           sizes="48px"
-          unoptimized={
-            typeof leader.image === "string" &&
-            !leader.image.startsWith("/") &&
-            !leader.image.includes("lh3.googleusercontent.com")
-          }
           className="object-cover"
         />
       </div>

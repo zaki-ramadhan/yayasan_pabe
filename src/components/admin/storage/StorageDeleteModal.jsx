@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { DangerTriangleIcon as AlertTriangle } from "@solar-icons/react/line-duotone/danger-triangle";
-import { TrashBinTrashIcon as Trash2 } from "@solar-icons/react/line-duotone/trash-bin-trash";
+import { StorageThumbPreview } from "./StorageThumbPreview";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { formatBytes, formatDate } from "@/lib/formatters";
 
@@ -55,22 +54,13 @@ export function StorageDeleteModal({
 
         {isSingle && singleItem && (
           <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg flex items-center gap-3">
-            <div className="w-14 h-14 rounded-md bg-slate-200 overflow-hidden relative shrink-0 border border-slate-300">
-              {singleItem.url ? (
-                <Image
-                  src={singleItem.url}
-                  alt={singleItem.key}
-                  fill
-                  className="object-cover"
-                  sizes="56px"
-                  unoptimized
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center text-slate-400">
-                  <Trash2 className="w-5 h-5" />
-                </div>
-              )}
-            </div>
+            <StorageThumbPreview
+              itemKey={singleItem.key}
+              url={singleItem.url}
+              alt={singleItem.key}
+              sizeClass="w-14 h-14"
+              sizes="56px"
+            />
             <div className="min-w-0 flex-1 text-xs">
               <p className="font-medium text-slate-900 truncate">
                 {singleItem.key.split("/").pop()}

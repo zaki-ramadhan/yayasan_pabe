@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import { VerifiedCheckIcon as BadgeCheck } from "@solar-icons/react/line-duotone/verified-check";
 
@@ -6,6 +9,7 @@ import { VerifiedCheckIcon as BadgeCheck } from "@solar-icons/react/line-duotone
  * @param {object} account
  */
 export function InstagramProfileHeader({ account }) {
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState(null);
   const initial =
     (account?.displayName || account?.username || "Y")[0]?.toUpperCase() || "Y";
   const username = (account?.handle || account?.username || "yayasanpayungberkah").replace("@", "");
@@ -20,13 +24,15 @@ export function InstagramProfileHeader({ account }) {
     <div className="flex items-center gap-3.5 px-3 sm:px-3.5">
       <div className="w-13 h-13 sm:w-14 sm:h-14 rounded-full p-[2.7px] bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 shrink-0 shadow-sm">
         <div className="relative w-full h-full rounded-full border-2 border-slate-900 bg-slate-950 overflow-hidden flex items-center justify-center">
-          {account?.avatarUrl ? (
+          {account?.avatarUrl && failedAvatarSrc !== account.avatarUrl ? (
             <Image
               src={account.avatarUrl}
               alt={displayName}
               fill
               sizes="56px"
               unoptimized={isUnoptimized}
+              referrerPolicy="no-referrer"
+              onError={() => setFailedAvatarSrc(account.avatarUrl)}
               className="w-full h-full object-cover"
             />
           ) : (

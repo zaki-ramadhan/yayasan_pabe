@@ -88,6 +88,8 @@ export function DonorAvatarDialog({
     onOpenChange(open);
   };
 
+  const [failedAvatarSrc, setFailedAvatarSrc] = useState(null);
+
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:min-w-[460px] max-w-lg min-h-[320px] sm:min-h-[380px] max-h-[85vh] p-0 overflow-hidden flex flex-col bg-white border border-slate-200">
@@ -100,7 +102,7 @@ export function DonorAvatarDialog({
         <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 sm:px-6 space-y-5">
           <div className="flex flex-col items-center justify-center text-center">
             <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 border-slate-100 bg-slate-50 shadow-sm overflow-hidden flex items-center justify-center transition-all duration-200">
-              {selectedAvatar ? (
+              {selectedAvatar && failedAvatarSrc !== selectedAvatar ? (
                 <Image
                   src={selectedAvatar}
                   alt="Foto profil terpilih"
@@ -110,6 +112,7 @@ export function DonorAvatarDialog({
                     !selectedAvatar.startsWith("/") &&
                     !selectedAvatar.includes("unsplash.com")
                   }
+                  onError={() => setFailedAvatarSrc(selectedAvatar)}
                   className="w-full h-full object-cover"
                 />
               ) : (

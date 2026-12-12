@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink } from "@/components/shared/BackLink";
@@ -159,12 +158,13 @@ export default async function ArticleDetailPage({ params }) {
 
       <div className="relative overflow-hidden rounded-xl border border-slate-700/70 bg-slate-950 text-white p-5 sm:p-6 shadow-md mt-4">
         <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-          <Image
+          <SafeImage
             src={article.bannerUrl || "https://images.unsplash.com/photo-1564769625905-50e93615e769?auto=format&fit=crop&w=800&q=80"}
             alt=""
             fill
             sizes="(max-width: 768px) 100vw, 800px"
             className="object-cover opacity-35"
+            fallbackClassName="opacity-20"
           />
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(29,78,216,0.5)_0%,_rgba(15,23,42,0.75)_55%,_rgba(2,6,23,0.92)_100%)]" />
         </div>

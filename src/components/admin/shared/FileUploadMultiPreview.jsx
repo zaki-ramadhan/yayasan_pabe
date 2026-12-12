@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { TrashBinTrashIcon as Trash2 } from "@solar-icons/react/line-duotone/trash-bin-trash";
 import { VideoFrameIcon as Video } from "@solar-icons/react/line-duotone/video-frame";
+import { ImageFallback } from "@/components/ui/ImageFallback";
 import { Button } from "@/components/ui/Button";
 import { formatBytes } from "@/lib/formatters";
 import { getFileIconAsset, isDocumentFile } from "@/lib/fileIconHelper";
@@ -17,7 +19,13 @@ export function FileUploadMultiPreview({
   onClearFiles,
   isUploading = false,
 }) {
+  const [failedUrls, setFailedUrls] = useState({});
   if (!files || files.length === 0) return null;
+
+  const markFailed = (url) => {
+    if (!url) return;
+    setFailedUrls((prev) => ({ ...prev, [url]: true }));
+  };
 
   const totalBytes = files.reduce((acc, curr) => acc + (curr.size || 0), 0);
   const videoCount = files.filter((f) => f.isVideo).length;
@@ -63,14 +71,15 @@ export function FileUploadMultiPreview({
               <div className="relative w-20 h-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-800 shrink-0 flex items-center justify-center">
                 {item.isVideo ? (
                   <>
-                    {item.thumbnailUrl ? (
+                    {item.thumbnailUrl && !failedUrls[item.thumbnailUrl] ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={item.thumbnailUrl}
                         alt={item.name}
                         className="w-full h-full object-cover"
+                        onError={() => markFailed(item.thumbnailUrl)}
                       />
-                    ) : (
+                    ) : !item.thumbnailUrl ? (
                       <video
                         src={item.previewUrl}
                         className="w-full h-full object-cover"
@@ -91,17 +100,20 @@ export function FileUploadMultiPreview({
                           }
                         }}
                       />
-                    )}
+                    ) : null}
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none bg-slate-950/20">
                       <Video className="w-5 h-5 text-white drop-shadow-md" />
                     </div>
                   </>
+                ) : !item.previewUrl || failedUrls[item.previewUrl] ? (
+                  <ImageFallback alt={item.name} />
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img
                     src={item.previewUrl}
                     alt={item.name}
                     className="w-full h-full object-cover"
+                    onError={() => markFailed(item.previewUrl)}
                   />
                 )}
               </div>
