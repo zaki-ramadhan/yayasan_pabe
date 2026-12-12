@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { registerVolunteer } from "@/services/volunteerService";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { parseJsonBody, getSafeApiErrorMessage } from "@/lib/apiRequestHelper";
 
 export async function POST(request) {
   try {
@@ -12,7 +13,8 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
 
     const clientIp = getClientIp(request);
     const turnstileCheck = await verifyTurnstileToken(body?.turnstileToken, clientIp);
@@ -31,7 +33,10 @@ export async function POST(request) {
     return NextResponse.json(result);
   } catch (error) {
     return NextResponse.json(
-      { success: false, message: error.message || "Gagal memproses pendaftaran relawan." },
+      {
+        success: false,
+        message: getSafeApiErrorMessage(error, "Gagal memproses pendaftaran relawan."),
+      },
       { status: 400 }
     );
   }

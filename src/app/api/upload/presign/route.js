@@ -3,6 +3,7 @@ import { createPresignedUploadUrl, isR2Configured } from "@/lib/r2Storage";
 import { getStorageContext } from "@/lib/storageConstants";
 import { requireAuth } from "@/lib/serverAuth";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { parseJsonBody, getSafeApiErrorMessage } from "@/lib/apiRequestHelper";
 
 /**
  * Issue a presigned Cloudflare R2 PUT URL for large files/videos to bypass serverless body limits.
@@ -23,8 +24,9 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
-    const { context, identifier = "", fileName = "berkas", contentType, size, posterContentType } = body || {};
+    const { data: body, errorResponse: parseErr } = await parseJsonBody(request);
+    if (parseErr) return parseErr;
+    const { context, identifier = "", fileName = "berkas", contentType, size, posterContentType } = body;
 
     if (!context || typeof context !== "string") {
       return NextResponse.json(
@@ -57,7 +59,10 @@ export async function POST(request) {
     return NextResponse.json({ success: true, data }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
-      { success: false, message: error.message || "Gagal menyiapkan tautan unggahan berkas." },
+      {
+        success: false,
+        message: getSafeApiErrorMessage(error, "Gagal menyiapkan tautan unggahan berkas."),
+      },
       { status: 400 }
     );
   }

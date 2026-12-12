@@ -5,6 +5,7 @@ import { verifyPassword, hashPassword, isSuperAdminEmail, isSuperAdminIdentifier
 import { stripEmojis } from "@/lib/security";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { parseJsonBody } from "@/lib/apiRequestHelper";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +18,9 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
-    const { identifier, password, rememberMe, turnstileToken } = body || {};
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
+    const { identifier, password, rememberMe, turnstileToken } = body;
 
     const clientIp = getClientIp(request);
     const turnstileCheck = await verifyTurnstileToken(turnstileToken, clientIp);

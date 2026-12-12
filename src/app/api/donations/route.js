@@ -13,6 +13,7 @@ import {
 } from "@/lib/security";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { parseJsonBody } from "@/lib/apiRequestHelper";
 import { getAuthenticatedUser } from "@/lib/serverAuth";
 import { extractInvoiceTokenFromRequest } from "@/lib/requestOwnership";
 
@@ -87,7 +88,8 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
 
     const clientIp = getClientIp(request);
     const turnstileCheck = await verifyTurnstileToken(body.turnstileToken, clientIp);
@@ -177,7 +179,8 @@ export async function PATCH(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
     const { invoiceId, prayer, isAnonymous, accessToken, token } = body || {};
     if (!invoiceId) {
       return NextResponse.json(

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { submitJobApplication } from "@/services/careerService";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { parseJsonBody, getSafeApiErrorMessage } from "@/lib/apiRequestHelper";
 
 export async function POST(request) {
   try {
@@ -12,7 +13,8 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
 
     const clientIp = getClientIp(request);
     const turnstileCheck = await verifyTurnstileToken(body?.turnstileToken, clientIp);
@@ -34,7 +36,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message || "Gagal memproses pengiriman berkas lamaran.",
+        message: getSafeApiErrorMessage(error, "Gagal memproses pengiriman berkas lamaran."),
       },
       { status: 400 }
     );

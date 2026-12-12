@@ -13,6 +13,7 @@ import {
 import { verifyEmailDomainDns } from "@/lib/serverDnsValidator";
 import { checkRateLimit, getClientIp } from "@/lib/rateLimit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { parseJsonBody } from "@/lib/apiRequestHelper";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +26,9 @@ export async function POST(request) {
     });
     if (rateLimitBlocked) return rateLimitBlocked;
 
-    const body = await request.json();
-    const { name, fullName, username, email, phone, password, turnstileToken } = body || {};
+    const { data: body, errorResponse } = await parseJsonBody(request);
+    if (errorResponse) return errorResponse;
+    const { name, fullName, username, email, phone, password, turnstileToken } = body;
 
     const clientIp = getClientIp(request);
     const turnstileCheck = await verifyTurnstileToken(turnstileToken, clientIp);
