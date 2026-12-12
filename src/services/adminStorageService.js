@@ -11,6 +11,7 @@ import {
 export { R2_FREE_TIER_BYTES };
 
 export const DEFAULT_ORPHAN_GRACE_HOURS = 0;
+const PROTECTED_BACKUP_PREFIX = "backups/";
 
 let cachedStorageOverview = null;
 let lastCacheTimestamp = 0;
@@ -65,6 +66,22 @@ export async function getStorageOverview({ forceRefresh = false } = {}) {
 
   objects.forEach((obj) => {
     totalBytes += obj.size;
+
+    if (obj.key.startsWith(PROTECTED_BACKUP_PREFIX)) {
+      const backupFolder = "backups/database";
+      if (!folderStats[backupFolder]) {
+        folderStats[backupFolder] = {
+          folder: backupFolder,
+          count: 0,
+          bytes: 0,
+          files: [],
+          isProtected: true,
+        };
+      }
+      folderStats[backupFolder].count += 1;
+      folderStats[backupFolder].bytes += obj.size;
+      return;
+    }
 
     let matchedFolder = null;
     for (const ctx of Object.values(STORAGE_CONTEXTS)) {
@@ -219,7 +236,7 @@ export async function scanOrphanFiles({ minAgeHours = DEFAULT_ORPHAN_GRACE_HOURS
   let totalOrphanBytes = 0;
 
   objects.forEach((obj) => {
-    if (referencedKeys.has(obj.key)) return;
+    if (obj.key.startsWith(PROTECTED_BACKUP_PREFIX) || referencedKeys.has(obj.key)) return;
 
     const modifiedTime = new Date(obj.lastModified).getTime();
     const ageMs = Math.max(0, now - modifiedTime);
@@ -260,7 +277,9 @@ export async function cleanupOrphanFiles(targetKeys = [], adminMeta = {}) {
   }
 
   const referencedKeys = await getReferencedStorageKeys();
-  const safeKeysToDelete = targetKeys.filter((key) => !referencedKeys.has(key));
+  const safeKeysToDelete = targetKeys.filter(
+    (key) => !key.startsWith(PROTECTED_BACKUP_PREFIX) && !referencedKeys.has(key)
+  );
 
   if (safeKeysToDelete.length === 0) {
     return {

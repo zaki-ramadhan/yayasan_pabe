@@ -5,6 +5,8 @@ import { FolderIcon as Folder } from "@solar-icons/react/line-duotone/folder";
 import { FolderOpenIcon as FolderOpen } from "@solar-icons/react/line-duotone/folder-open";
 import { AltArrowRightIcon as ChevronRight } from "@solar-icons/react/line-duotone/alt-arrow-right";
 import { GalleryIcon as FileImage } from "@solar-icons/react/line-duotone/gallery";
+import { LockIcon as Lock } from "@solar-icons/react/line-duotone/lock";
+import { toast } from "@/hooks/useToast";
 import { formatBytes } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
 
@@ -17,17 +19,16 @@ import { cn } from "@/lib/utils";
  * @param {Function} [props.onRefresh]
  */
 export function StorageFolderBreakdownCard({ folders = [], isConfigured = true, onRefresh }) {
-  const [expandedFolders, setExpandedFolders] = useState(() => {
-    const initial = {};
-    folders.forEach((f) => {
-      if (f.count > 0) initial[f.folder] = true;
-    });
-    return initial;
-  });
+  const [expandedFolders, setExpandedFolders] = useState({});
 
   const toggleFolder = (folderName) => {
-    const isCurrentlyExpanded = Boolean(expandedFolders[folderName]);
     const targetFolder = folders.find((f) => f.folder === folderName);
+    if (targetFolder?.isProtected) {
+      toast.info("Folder backup sistem terproteksi dan hanya dapat diakses oleh Developer.");
+      return;
+    }
+
+    const isCurrentlyExpanded = Boolean(expandedFolders[folderName]);
 
     if (!isCurrentlyExpanded && targetFolder?.count > 0 && (!targetFolder.files || targetFolder.files.length === 0)) {
       onRefresh?.();
@@ -81,7 +82,12 @@ export function StorageFolderBreakdownCard({ folders = [], isConfigured = true, 
                 <Fragment key={item.folder}>
                   <tr
                     onClick={() => toggleFolder(item.folder)}
-                    className="transition-colors group cursor-pointer hover:bg-slate-50/90 select-none"
+                    className={cn(
+                      "transition-colors select-none",
+                      item.isProtected
+                        ? "cursor-default"
+                        : "group cursor-pointer hover:bg-slate-50/90"
+                    )}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -93,25 +99,37 @@ export function StorageFolderBreakdownCard({ folders = [], isConfigured = true, 
                   >
                     <td className="py-2.5 px-3">
                       <div className="flex items-center gap-1.5">
-                        <span
-                          aria-hidden="true"
-                          className="p-0.5 text-slate-400 group-hover:text-slate-700 transition-colors shrink-0"
-                        >
-                          <ChevronRight
-                            className={cn(
-                              "w-3.5 h-3.5 transition-transform duration-150",
-                              isExpanded && "rotate-90 text-slate-700"
-                            )}
-                          />
-                        </span>
+                        {item.isProtected ? (
+                          <span aria-hidden="true" className="w-4.5 shrink-0" />
+                        ) : (
+                          <span
+                            aria-hidden="true"
+                            className="p-0.5 text-slate-400 group-hover:text-slate-700 transition-colors shrink-0"
+                          >
+                            <ChevronRight
+                              className={cn(
+                                "w-3.5 h-3.5 transition-transform duration-150",
+                                isExpanded && "rotate-90 text-slate-700"
+                              )}
+                            />
+                          </span>
+                        )}
                         {isExpanded && item.count > 0 ? (
                           <FolderOpen className="w-5 h-5 fill-amber-400 text-amber-500 shrink-0" />
                         ) : (
                           <Folder className="w-5 h-5 fill-amber-400 text-amber-500 shrink-0" />
                         )}
-                        <span className="font-normal text-sm text-slate-900 group-hover:text-primary transition-colors truncate max-w-[200px] sm:max-w-xs">
+                        <span
+                          className={cn(
+                            "font-normal text-sm text-slate-900 truncate max-w-[200px] sm:max-w-xs",
+                            !item.isProtected && "group-hover:text-primary transition-colors"
+                          )}
+                        >
                           {item.folder}
                         </span>
+                        {item.isProtected && (
+                          <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        )}
                       </div>
                     </td>
                     <td className="py-2.5 px-3 font-normal text-sm text-slate-600 text-right whitespace-nowrap">
@@ -162,7 +180,9 @@ export function StorageFolderBreakdownCard({ folders = [], isConfigured = true, 
                     ) : (
                       <tr className="bg-slate-50/30">
                         <td colSpan={3} className="py-2 px-3 pl-9 sm:pl-10 text-sm text-slate-500 font-normal">
-                          Memuat rincian {item.count} berkas...
+                          {item.isProtected
+                            ? "Berkas sistem terproteksi (dikelola di menu Server & Backup)."
+                            : `Memuat rincian ${item.count} berkas...`}
                         </td>
                       </tr>
                     )
