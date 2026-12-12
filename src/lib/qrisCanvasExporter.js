@@ -1,4 +1,5 @@
 import { toast } from "@/hooks/useToast";
+import { safeFetch } from "@/lib/safeFetch";
 
 /**
  * Utilitas untuk mengonversi elemen SVG QRIS atau URL gambar QRIS ke kanvas berlatar putih
@@ -63,7 +64,11 @@ export async function downloadQrisImage({ donation, effectiveSimulatorUrl = "" }
     }
 
     if (effectiveSimulatorUrl) {
-      const res = await fetch(effectiveSimulatorUrl);
+      const res = await safeFetch(effectiveSimulatorUrl, {}, 15000);
+      if (!res.ok) {
+        toast.error("Gagal mengunduh gambar QRIS. Silakan coba lagi.");
+        return false;
+      }
       const blob = await res.blob();
       const blobUrl = window.URL.createObjectURL(blob);
       const a = document.createElement("a");

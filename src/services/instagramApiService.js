@@ -25,6 +25,7 @@ export async function getLiveInstagramPosts(limit = 9) {
       const apiUrl = `https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count&limit=50&access_token=${token}`;
       const response = await fetch(apiUrl, {
         next: { revalidate: 1800 }, // Cache 30 menit
+        signal: AbortSignal.timeout(8000),
       });
 
       if (response.ok) {
@@ -104,7 +105,10 @@ export async function getLiveInstagramAccount() {
     try {
       const response = await fetch(
         `https://graph.instagram.com/v21.0/me?fields=id,username,name,account_type,media_count,profile_picture_url,followers_count,follows_count&access_token=${token}`,
-        { next: { revalidate: 1800 } }
+        {
+          next: { revalidate: 1800 },
+          signal: AbortSignal.timeout(8000),
+        }
       );
       if (response.ok) {
         const data = await response.json();

@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@/hooks/useToast";
+import { safeFetch } from "@/lib/safeFetch";
 import { triggerFileDownload } from "@/lib/volunteerCardExportHelper";
 
 /**
@@ -24,7 +25,7 @@ export async function downloadDocument({
 
   try {
     onStart?.();
-    const res = await fetch(url);
+    const res = await safeFetch(url, {}, 30000);
 
     if (!res.ok) {
       let errorMessage = "Gagal mengunduh berkas laporan.";

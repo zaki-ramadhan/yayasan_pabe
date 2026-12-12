@@ -170,6 +170,7 @@ async function sendViaResend({ apiKey, fromEmail, to, subject, html, attachments
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
   });
 
   const data = await response.json().catch(() => ({}));
@@ -223,6 +224,7 @@ async function sendViaBrevo({ apiKey, fromEmail, to, subject, html, attachments 
       "api-key": apiKey,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10000),
   });
 
   const data = await response.json().catch(() => ({}));

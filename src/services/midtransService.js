@@ -96,6 +96,7 @@ export async function createCoreApiCharge({
       Authorization: authHeader,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
   });
 
   const data = await response.json().catch(() => ({}));
@@ -199,6 +200,7 @@ export async function createSnapTransaction({
       Authorization: authHeader,
     },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(15000),
   });
 
   const data = await response.json().catch(() => ({}));
@@ -324,6 +326,7 @@ export async function checkMidtransOrderStatus(orderId, { forceRefresh = false }
         Accept: "application/json",
         Authorization: authHeader,
       },
+      signal: AbortSignal.timeout(10000),
     });
 
     if (!res.ok) {
@@ -384,6 +387,7 @@ export async function expireMidtransOrder(orderId) {
         "Content-Type": "application/json",
         Authorization: authHeader,
       },
+      signal: AbortSignal.timeout(10000),
     });
 
     const data = await res.json().catch(() => ({}));
