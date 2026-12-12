@@ -1,17 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "@/hooks/useToast";
 import { VpsStorageCard } from "./VpsStorageCard";
 import { BackupArchiveTable } from "./BackupArchiveTable";
 import { OpsRunbookSection } from "./OpsRunbookSection";
 import { DB_BACKUP_RUNBOOK, DOCKER_CLEANUP_RUNBOOK } from "./opsRunbookData";
 
+const SYSTEM_POLL_INTERVAL_MS = 5000;
+
 export function AdminServerOpsView({ initialData }) {
   const [data, setData] = useState(initialData);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [downloadingKey, setDownloadingKey] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const pollSystemMetrics = async () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      try {
+        const res = await fetch("/api/admin/dev/server-ops?scope=system", {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!isMounted || !json?.success || !json?.data?.system) return;
+        setData((prev) => ({
+          ...prev,
+          system: json.data.system,
+        }));
+      } catch {
+        // Ignore transient polling errors; manual refresh handles explicit errors
+      }
+    };
+
+    const intervalId = setInterval(pollSystemMetrics, SYSTEM_POLL_INTERVAL_MS);
+    const handleVisibility = () => {
+      if (!document.hidden) pollSystemMetrics();
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
 
   const handleRefresh = async () => {
     setIsRefreshing(true);
@@ -33,26 +68,6 @@ export function AdminServerOpsView({ initialData }) {
     }
   };
 
-  const handleDownloadArchive = async (key) => {
-    setDownloadingKey(key);
-    try {
-      const res = await fetch("/api/admin/dev/server-ops/download", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.success || !json.data?.url) {
-        throw new Error(json?.message || "Gagal membuat tautan unduhan.");
-      }
-      window.open(json.data.url, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      toast.error(err?.message || "Gagal mengunduh arsip backup.");
-    } finally {
-      setDownloadingKey(null);
-    }
-  };
-
   return (
     <div className="space-y-5">
       {errorMsg && (
@@ -67,8 +82,6 @@ export function AdminServerOpsView({ initialData }) {
         backups={data?.backups}
         isLoading={isRefreshing}
         onRefresh={handleRefresh}
-        downloadingKey={downloadingKey}
-        onDownload={handleDownloadArchive}
       />
 
       <OpsRunbookSection

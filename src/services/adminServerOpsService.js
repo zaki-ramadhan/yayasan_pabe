@@ -1,10 +1,6 @@
 import fs from "node:fs/promises";
 import os from "node:os";
-import {
-  createPresignedDownloadUrl,
-  isR2Configured,
-  listR2Objects,
-} from "@/lib/r2Storage";
+import { isR2Configured, listR2Objects } from "@/lib/r2Storage";
 
 export const BACKUP_R2_PREFIX = "backups/database/";
 const STALE_BACKUP_HOURS = 26;
@@ -168,19 +164,5 @@ export async function getDatabaseBackupOverview() {
     health: evaluateBackupHealth(latest?.lastModified || null),
     archives,
   };
-}
-
-/**
- * Create a short-lived signed download URL for an authorized R2 backup archive.
- * @param {string} key
- */
-export async function createBackupDownloadLink(key) {
-  const validKey = validateBackupObjectKey(key);
-  const filename = validKey.slice(BACKUP_R2_PREFIX.length).split("/").pop() || "backup.dump";
-  const url = await createPresignedDownloadUrl(validKey, {
-    expiresIn: 300,
-    downloadFilename: filename,
-  });
-  return { url, filename, expiresInSeconds: 300 };
 }
 

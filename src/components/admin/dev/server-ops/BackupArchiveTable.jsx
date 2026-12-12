@@ -1,14 +1,7 @@
 "use client";
 
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { formatBytes } from "@/lib/formatters";
-
-const HEALTH_BADGE_MAP = {
-  healthy: { label: "Terjadwal & Aman", variant: "success" },
-  stale: { label: "Perlu Perhatian (> 26 jam)", variant: "warning" },
-  empty: { label: "Belum Ada Backup", variant: "danger" },
-};
 
 function formatTimestamp(isoString) {
   if (!isoString) return "-";
@@ -51,26 +44,15 @@ export function BackupArchiveTable({
   backups,
   isLoading,
   onRefresh,
-  downloadingKey,
-  onDownload,
 }) {
-  const health = backups?.health || { status: "empty", label: "Belum Ada Backup" };
-  const badge = HEALTH_BADGE_MAP[health.status] || HEALTH_BADGE_MAP.empty;
   const archives = backups?.archives || [];
 
   return (
     <section className="space-y-3 pt-2 border-t border-slate-200/80">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <span className="text-sm font-medium text-slate-900">
-            Riwayat Arsip Cloudflare R2
-          </span>
-          {archives.length > 0 && (
-            <Badge variant={badge.variant} className="border-0">
-              {badge.label}
-            </Badge>
-          )}
-        </div>
+        <span className="text-sm font-medium text-slate-900">
+          Riwayat Arsip Cloudflare R2
+        </span>
         {onRefresh && (
           <Button
             type="button"
@@ -125,17 +107,9 @@ export function BackupArchiveTable({
                   {formatTimestamp(item.lastModified)} WIB · {formatBytes(item.size)}
                 </p>
               </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={downloadingKey === item.key}
-                onClick={() => onDownload(item.key)}
-                className="shrink-0 rounded-lg bg-white inline-flex items-center gap-1.5"
-              >
-                {downloadingKey === item.key && <SpinnerIcon />}
-                <span>{downloadingKey === item.key ? "Menyiapkan..." : "Unduh Arsip"}</span>
-              </Button>
+              <span className="text-xs text-slate-500 shrink-0">
+                Tersimpan di R2
+              </span>
             </div>
           ))}
         </div>

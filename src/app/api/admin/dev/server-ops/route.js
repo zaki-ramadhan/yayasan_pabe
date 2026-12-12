@@ -29,7 +29,17 @@ export async function GET(request) {
   const { errorResponse } = await authorizeDeveloper(request);
   if (errorResponse) return errorResponse;
 
+  const scope = request.nextUrl?.searchParams?.get("scope") || "all";
+
   try {
+    if (scope === "system") {
+      const system = await getVpsSystemMetrics();
+      return NextResponse.json({
+        success: true,
+        data: { system },
+      });
+    }
+
     const [system, backups] = await Promise.all([
       getVpsSystemMetrics(),
       getDatabaseBackupOverview(),
