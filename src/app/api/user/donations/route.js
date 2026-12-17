@@ -9,9 +9,11 @@ import {
 import { requireAuth } from "@/lib/serverAuth";
 import { USER_ROLES } from "@/services/authService";
 import { checkRateLimit } from "@/lib/rateLimit";
-import { checkMidtransOrderStatus } from "@/services/midtransService";
+import {
+  checkPaymentOrderStatus,
+  isPaymentGatewayConfigured,
+} from "@/services/paymentGatewayService";
 import { settleDonationStatus } from "@/services/donationService";
-import { getMidtransServerKey } from "@/lib/midtransConfig";
 import {
   getPendingInvoicesForUser,
   cancelAndExpirePendingDonation,
@@ -48,7 +50,7 @@ export async function GET(request) {
     const userName = (isAdmin && requestedName) ? requestedName : authUser.name;
     const userPhone = authUser.phone || "";
 
-    if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
+    if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
       try {
         const identityCondition = buildUserWhereClause(userEmail, userName, userPhone);
 
@@ -64,14 +66,14 @@ export async function GET(request) {
           });
 
           for (const item of pendingDonations) {
-            const midtransStatus = await checkMidtransOrderStatus(item.invoiceId);
-            if (midtransStatus.isPaid) {
+            const gatewayStatus = await checkPaymentOrderStatus(item.invoiceId);
+            if (gatewayStatus.isPaid) {
               await settleDonationStatus(
                 item.invoiceId,
-                midtransStatus.settlementTime ? new Date(midtransStatus.settlementTime) : new Date()
+                gatewayStatus.settlementTime ? new Date(gatewayStatus.settlementTime) : new Date()
               );
             } else if (
-              midtransStatus.status === "EXPIRED" ||
+              gatewayStatus.status === "EXPIRED" ||
               (item.expiredAt && new Date() > new Date(item.expiredAt))
             ) {
               await expireDonationRecord(item.invoiceId, "USER_PROACTIVE_RECONCILE");

@@ -18,12 +18,11 @@ import {
 import { verifyEmailDomainDns } from "@/lib/serverDnsValidator";
 import { PAYMENT_CHANNELS } from "@/data/paymentChannels";
 import {
-  createCoreApiCharge,
-  createSnapTransaction,
-  checkMidtransOrderStatus,
-  invalidateMidtransStatusCache,
-} from "@/services/midtransService";
-import { getMidtransServerKey } from "@/lib/midtransConfig";
+  createPaymentCharge,
+  checkPaymentOrderStatus,
+  invalidatePaymentStatusCache,
+  isPaymentGatewayConfigured,
+} from "@/services/paymentGatewayService";
 import { calculateDonationExpiryDate } from "@/lib/donationExpiryConstants";
 import { broadcastAdminEvent } from "@/lib/sseBroadcast";
 import { sendDonationReceiptEmail, sendDonationAdminAlertEmail } from "@/services/emailService";
@@ -78,14 +77,15 @@ export async function createDonation({
     throw new Error(validation.message);
   }
 
-  const nameVal = validateName(donorName, isAnonymous);
+  const rawNameStr = String(donorName || "").trim();
+  const effectiveAnonymous = Boolean(isAnonymous || !rawNameStr);
+  const nameVal = validateName(rawNameStr || "Hamba Allah", effectiveAnonymous);
   if (!nameVal.isValid) {
     throw new Error(nameVal.message);
   }
-  const cleanDonorName = nameVal.sanitized || donorName || (isAnonymous ? "Hamba Allah" : "");
+  const cleanDonorName = nameVal.sanitized || rawNameStr || "Hamba Allah";
 
-  const isPhoneRequired = !donorEmail || !donorEmail.trim();
-  const phoneVal = validatePhone(donorPhone, { isRequired: isPhoneRequired });
+  const phoneVal = validatePhone(donorPhone, { isRequired: false });
   if (!phoneVal.isValid) {
     throw new Error(phoneVal.message);
   }
@@ -178,16 +178,19 @@ export async function createDonation({
   let billKey = "";
   let qrCodeUrl = "";
   let qrString = "";
+  let deeplinkUrl = "";
+  let gatewayQrId = "";
 
-  if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
+  if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
     try {
-      const charge = await createCoreApiCharge({
+      const charge = await createPaymentCharge({
         orderId: invoiceId,
         amount: totalAmount,
         channelId: channel.id,
         donorName: cleanDonorName,
         donorEmail: cleanDonorEmail,
         donorPhone: cleanDonorPhone,
+        expiredAt: expiredAtDate,
         isRoutine,
       });
 
@@ -202,9 +205,11 @@ export async function createDonation({
       } else {
         qrCodeUrl = charge.qrCodeUrl || "";
         qrString = charge.qrString || "";
+        deeplinkUrl = charge.deeplinkUrl || "";
+        gatewayQrId = charge.transactionId || "";
       }
     } catch (err) {
-      console.warn("Midtrans Core API charge fallback:", err.message);
+      console.warn("Payment Gateway charge fallback:", err.message);
       if (process.env.NODE_ENV === "production") {
         throw new Error(
           "Layanan gerbang pembayaran sedang mengalami gangguan sementara. Silakan coba beberapa saat lagi."
@@ -238,6 +243,12 @@ export async function createDonation({
       effectivePaymentRef = `${qrString}__QRURL__${qrCodeUrl}`;
     } else {
       effectivePaymentRef = qrString || qrCodeUrl || null;
+    }
+    if (deeplinkUrl) {
+      effectivePaymentRef = `${effectivePaymentRef || ""}__DEEPLINK__${deeplinkUrl}`;
+    }
+    if (effectivePaymentRef && gatewayQrId) {
+      effectivePaymentRef = `${effectivePaymentRef}__QRID__${gatewayQrId}`;
     }
   }
 
@@ -386,19 +397,19 @@ export async function getDonationByInvoiceId(invoiceId, token = null, sessionUse
         const isPastExpiry = dbDonation.expiredAt && new Date() > new Date(dbDonation.expiredAt);
         let didExpireOnRead = false;
 
-        if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
+        if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
           try {
-            const midtransStatus = await checkMidtransOrderStatus(invoiceId);
-            if (midtransStatus.isPaid) {
+            const gatewayStatus = await checkPaymentOrderStatus(invoiceId);
+            if (gatewayStatus.isPaid) {
               const settled = await settleDonationStatus(
                 invoiceId,
-                midtransStatus.settlementTime ? new Date(midtransStatus.settlementTime) : new Date()
+                gatewayStatus.settlementTime ? new Date(gatewayStatus.settlementTime) : new Date()
               );
               if (settled) {
                 dbDonation.status = "PAID";
                 dbDonation.paidAt = settled.paidAt;
               }
-            } else if (midtransStatus.status === "EXPIRED" || isPastExpiry) {
+            } else if (gatewayStatus.status === "EXPIRED" || isPastExpiry) {
               const res = await prisma.donation.updateMany({
                 where: { invoiceId, status: "PENDING" },
                 data: { status: "EXPIRED" },
@@ -494,6 +505,7 @@ export async function getDonationByInvoiceId(invoiceId, token = null, sessionUse
       let billKey = "";
       let qrCodeUrl = "";
       let qrString = "";
+      let deeplinkUrl = "";
       let virtualAccountNumber = "";
 
       if (channel.id === "mandiri_va") {
@@ -520,19 +532,26 @@ export async function getDonationByInvoiceId(invoiceId, token = null, sessionUse
           virtualAccountNumber = `${bankPrefix}${cleanPhone.slice(-8)}`;
         }
       } else if (channel.type === "QRIS" || channel.type === "EWALLET") {
-        if (dbDonation.paymentRef?.includes("__QRURL__")) {
-          const parts = dbDonation.paymentRef.split("__QRURL__");
+        const withoutQrId = dbDonation.paymentRef ? dbDonation.paymentRef.split("__QRID__")[0] : "";
+        let rawRef = withoutQrId;
+        if (withoutQrId.includes("__DEEPLINK__")) {
+          const dlParts = withoutQrId.split("__DEEPLINK__");
+          rawRef = dlParts[0] || "";
+          deeplinkUrl = dlParts[1] || "";
+        }
+        if (rawRef.includes("__QRURL__")) {
+          const parts = rawRef.split("__QRURL__");
           qrString = parts[0] || "";
           qrCodeUrl = parts[1] || "";
-        } else if (dbDonation.paymentRef?.startsWith("http")) {
-          qrCodeUrl = dbDonation.paymentRef;
-        } else if (dbDonation.paymentRef) {
-          qrString = dbDonation.paymentRef;
+        } else if (rawRef.startsWith("http")) {
+          qrCodeUrl = rawRef;
+        } else if (rawRef) {
+          qrString = rawRef;
         }
 
-        if (!qrCodeUrl && dbDonation.status === "PENDING" && getMidtransServerKey()) {
+        if (!qrCodeUrl && !qrString && dbDonation.status === "PENDING" && isPaymentGatewayConfigured()) {
           try {
-            const liveStatus = await checkMidtransOrderStatus(dbDonation.invoiceId);
+            const liveStatus = await checkPaymentOrderStatus(dbDonation.invoiceId);
             if (liveStatus?.qrCodeUrl) {
               qrCodeUrl = liveStatus.qrCodeUrl;
               if (liveStatus.qrString && !qrString) {
@@ -575,6 +594,7 @@ export async function getDonationByInvoiceId(invoiceId, token = null, sessionUse
         billKey,
         qrCodeUrl,
         qrString,
+        deeplinkUrl,
         donorName: dbDonation.donorName,
         donorEmail: dbDonation.donorEmail || "",
         donorPhone: dbDonation.donorPhone,
@@ -728,7 +748,7 @@ export async function settleDonationStatus(invoiceId, paidAt = new Date(), optio
   });
 
   if (settled) {
-    invalidateMidtransStatusCache(invoiceId);
+    invalidatePaymentStatusCache(invoiceId);
     if (broadcastPayload) {
       try {
         broadcastAdminEvent("DONATION_PAID", broadcastPayload);

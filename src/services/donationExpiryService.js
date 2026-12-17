@@ -1,10 +1,10 @@
 import prisma from "@/lib/prisma";
 import {
-  checkMidtransOrderStatus,
-  expireMidtransOrder,
-} from "@/services/midtransService";
+  checkPaymentOrderStatus,
+  expirePaymentOrder,
+  isPaymentGatewayConfigured,
+} from "@/services/paymentGatewayService";
 import { settleDonationStatus, buildAdminDonationEventPayload } from "@/services/donationService";
-import { getMidtransServerKey } from "@/lib/midtransConfig";
 import { DONATION_STATUS } from "@/lib/donationExpiryConstants";
 import { buildUserWhereClause } from "@/services/donorAnalyticsHelper";
 import { broadcastAdminEvent } from "@/lib/sseBroadcast";
@@ -52,9 +52,9 @@ export async function expireDonationRecord(invoiceId, reason = "EXPIRED_BY_SYSTE
         console.warn("Peringatan: Gagal broadcast SSE DONATION_UPDATED saat expireDonationRecord:", sseErr?.message);
       }
 
-      if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
-        expireMidtransOrder(invoiceId).catch((err) => {
-          console.warn("Midtrans background expire warning for", invoiceId, err?.message);
+      if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
+        expirePaymentOrder(invoiceId).catch((err) => {
+          console.warn("Gateway background expire warning for", invoiceId, err?.message);
         });
       }
     }
@@ -122,13 +122,13 @@ export async function getPendingInvoicesForUser({
       const isPastExpiry = item.expiredAt && new Date(item.expiredAt) <= now;
 
       if (isPastExpiry) {
-        if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
+        if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
           try {
-            const midtransStatus = await checkMidtransOrderStatus(item.invoiceId);
-            if (midtransStatus.isPaid) {
+            const gatewayStatus = await checkPaymentOrderStatus(item.invoiceId);
+            if (gatewayStatus.isPaid) {
               await settleDonationStatus(
                 item.invoiceId,
-                midtransStatus.settlementTime ? new Date(midtransStatus.settlementTime) : now
+                gatewayStatus.settlementTime ? new Date(gatewayStatus.settlementTime) : now
               );
               continue; // Sudah lunas, jangan masukkan ke daftar tagihan tertunda
             }
@@ -277,9 +277,9 @@ export async function cancelAndExpirePendingDonation(invoiceId, authUser) {
       console.warn("Peringatan: Gagal broadcast SSE DONATION_UPDATED saat cancelAndExpirePendingDonation:", sseErr?.message);
     }
 
-    if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
-      expireMidtransOrder(invoiceId).catch((err) => {
-        console.warn("Midtrans cancel expire warning for", invoiceId, err?.message);
+    if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
+      expirePaymentOrder(invoiceId).catch((err) => {
+        console.warn("Gateway cancel expire warning for", invoiceId, err?.message);
       });
     }
 
@@ -333,19 +333,19 @@ export async function expireStalePendingDonations(batchLimit = 50) {
     for (const item of staleInvoices) {
       let isSettled = false;
 
-      if (getMidtransServerKey() && process.env.NODE_ENV !== "test") {
+      if (isPaymentGatewayConfigured() && process.env.NODE_ENV !== "test") {
         try {
-          const midtransStatus = await checkMidtransOrderStatus(item.invoiceId);
-          if (midtransStatus.isPaid) {
+          const gatewayStatus = await checkPaymentOrderStatus(item.invoiceId);
+          if (gatewayStatus.isPaid) {
             await settleDonationStatus(
               item.invoiceId,
-              midtransStatus.settlementTime ? new Date(midtransStatus.settlementTime) : now
+              gatewayStatus.settlementTime ? new Date(gatewayStatus.settlementTime) : now
             );
             settledCount++;
             isSettled = true;
           }
         } catch (err) {
-          console.warn("Cron checkMidtransOrderStatus error for", item.invoiceId, err?.message);
+          console.warn("Cron checkPaymentOrderStatus error for", item.invoiceId, err?.message);
         }
       }
 

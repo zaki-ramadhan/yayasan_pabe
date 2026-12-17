@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { settleDonationStatus, buildAdminDonationEventPayload } from "@/services/donationService";
+import { simulateXenditTestPayment, checkXenditOrderStatus } from "@/services/xenditService";
 import { broadcastAdminEvent } from "@/lib/sseBroadcast";
 
 /**
@@ -39,6 +40,41 @@ export async function POST(request) {
 
     const previousStatus = donation.status;
     const wasPaid = previousStatus === "PAID";
+
+    if (action === "XENDIT_TEST_PAID") {
+      if (donation.status === "PAID") {
+        return NextResponse.json({
+          success: true,
+          message: "Donasi sudah berstatus LUNAS (PAID).",
+          status: "PAID",
+          paidAt: donation.paidAt || new Date(),
+        });
+      }
+
+      const qrId = donation.paymentRef?.includes("__QRID__")
+        ? donation.paymentRef.split("__QRID__")[1] || ""
+        : "";
+
+      await simulateXenditTestPayment({
+        orderId: invoiceId,
+        channelId: donation.paymentChannel,
+        amount: donation.totalAmount,
+        transactionId: qrId,
+      });
+
+      const verified = await checkXenditOrderStatus(invoiceId, { forceRefresh: true });
+      const settled = await settleDonationStatus(
+        invoiceId,
+        verified.settlementTime ? new Date(verified.settlementTime) : new Date()
+      );
+
+      return NextResponse.json({
+        success: true,
+        message: "Simulasi Xendit Test Mode berhasil! Transaksi terverifikasi LUNAS di Xendit & database.",
+        status: "PAID",
+        paidAt: settled?.paidAt || new Date(),
+      });
+    }
 
     if (action === "PAID") {
       if (donation.status === "PAID") {

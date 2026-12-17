@@ -37,7 +37,10 @@ export const ASSET_PATHS = {
     MANDIRI: "/img/branding/payments/mandiri.webp",
     GOPAY: "/img/branding/payments/gopay.webp",
     SHOPEEPAY: "/img/branding/payments/shopeepay.webp",
+    DANA: "/img/branding/payments/dana.webp",
+    OVO: "/img/branding/payments/ovo.webp",
     PERMATA: "/img/branding/payments/permata.webp",
+    BSI: "/img/branding/payments/bsi.webp",
   },
   CARDS: {
     PATTERN: "/img/cards/card-pattern.svg",

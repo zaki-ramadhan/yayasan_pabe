@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { parseMidtransNotification, invalidateMidtransStatusCache } from "@/services/midtransService";
-import { isMidtransProduction } from "@/lib/midtransConfig";
+import { parseMidtransNotification } from "@/services/midtransService";
+import { parseXenditNotification } from "@/services/xenditService";
+import { invalidatePaymentStatusCache } from "@/services/paymentGatewayService";
 import { settleDonationStatus, buildAdminDonationEventPayload } from "@/services/donationService";
 import { broadcastAdminEvent } from "@/lib/sseBroadcast";
 
@@ -20,7 +21,9 @@ export async function POST(request) {
       );
     }
 
-    const isMidtransPayload = Boolean(payload.signature_key && payload.order_id);
+    const xenditCallbackToken = request.headers.get("x-callback-token") || "";
+    const isXenditPayload = Boolean(xenditCallbackToken);
+    const isMidtransPayload = !isXenditPayload && Boolean(payload.signature_key && payload.order_id);
     let invoiceId = payload.order_id || payload.invoiceId || payload.reference;
     let isPaid = false;
     let domainStatus = "PENDING";
@@ -32,7 +35,22 @@ export async function POST(request) {
       ""
     ).toUpperCase();
 
-    if (isMidtransPayload) {
+    if (isXenditPayload) {
+      parsed = parseXenditNotification(payload, xenditCallbackToken);
+
+      if (!parsed.isValid) {
+        console.error("Xendit Webhook: Invalid x-callback-token for order", parsed.orderId);
+        return NextResponse.json(
+          { success: false, message: "Validasi token webhook Xendit gagal." },
+          { status: 403 }
+        );
+      }
+
+      invoiceId = parsed.orderId;
+      isPaid = parsed.isPaid;
+      domainStatus = parsed.status;
+      rawStatus = parsed.rawStatus.toUpperCase();
+    } else if (isMidtransPayload) {
       parsed = parseMidtransNotification(payload);
 
       if (!parsed.isValid) {
@@ -75,7 +93,7 @@ export async function POST(request) {
     let previousStatus = null;
 
     if (isPaid) {
-      const grossAmount = isMidtransPayload
+      const grossAmount = (isMidtransPayload || isXenditPayload)
         ? parsed.grossAmount
         : Number(payload.gross_amount || payload.amount || 0);
 
@@ -125,7 +143,7 @@ export async function POST(request) {
       );
     }
 
-    invalidateMidtransStatusCache(invoiceId);
+    invalidatePaymentStatusCache(invoiceId);
 
     if (!isPaid && (updated.status === "EXPIRED" || updated.status === "CANCELLED")) {
       try {

@@ -7,12 +7,15 @@ describe("PAYMENT_CHANNELS Configuration", () => {
     expect(ids).toContain("qris");
     expect(ids).toContain("gopay");
     expect(ids).toContain("shopeepay");
+    expect(ids).toContain("dana");
+    expect(ids).toContain("ovo");
     expect(ids).toContain("bca_va");
     expect(ids).toContain("mandiri_va");
     expect(ids).toContain("bri_va");
     expect(ids).toContain("bni_va");
     expect(ids).toContain("permata_va");
-    expect(ids).toHaveLength(8);
+    expect(ids).toContain("bsi_va");
+    expect(ids).toHaveLength(11);
   });
 
   it("memiliki penamaan kanal bank yang ramah donatur sesuai aplikasi mobile banking", () => {
