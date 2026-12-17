@@ -331,7 +331,7 @@ export function AdminGalleryModal({
         error={errors.images}
       />
 
-      <FormField label="Keterangan kegiatan (opsional)">
+      <FormField label="Keterangan kegiatan">
         <AutoResizeTextarea
           minRows={2}
           maxRows={6}

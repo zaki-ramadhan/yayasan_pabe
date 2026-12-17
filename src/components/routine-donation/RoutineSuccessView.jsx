@@ -93,17 +93,17 @@ export function RoutineSuccessView({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1.5 pt-1.5">
-                    <Badge variant="secondary" className="gap-1.5">
+                    <Badge variant="secondary" className="gap-1.5 max-w-none">
                       <Bell className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       <span>{formatRoutineSchedule(p)}, pukul {p.reminderTime || "05:00"} WIB</span>
                     </Badge>
 
-                    <Badge variant="secondary">
+                    <Badge variant="secondary" className="max-w-none">
                       <span>Nominal {formatRupiah(nominal)}</span>
                     </Badge>
 
                     {p.hasCustomPeriod && p.startDate && (
-                      <Badge variant="secondary" className="gap-1.5">
+                      <Badge variant="secondary" className="gap-1.5 max-w-none">
                         <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         <span>
                           {formatDateRange(p.startDate, p.endDate)}

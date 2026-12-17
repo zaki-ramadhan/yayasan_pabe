@@ -29,7 +29,7 @@ export function getRelativeTime(dateString) {
 
 export function PrayerCard({ donor, isAmined, onToggleAmin, className }) {
   const cleanPrayer = (donor.prayer || "").replace(/\s+/g, " ").trim();
-  const displayedEmail = donor.email ? maskEmail(donor.email) : null;
+  const displayedEmail = donor.email ? maskEmail(donor.email) : "-";
 
   return (
     <article
@@ -46,11 +46,9 @@ export function PrayerCard({ donor, isAmined, onToggleAmin, className }) {
             <h4 className="font-semibold text-slate-900 text-sm truncate">
               {donor.name}
             </h4>
-            {displayedEmail && (
-              <span className="text-sm text-slate-500 block truncate mt-0.5 font-normal">
-                {displayedEmail}
-              </span>
-            )}
+            <span className="text-sm text-slate-500 block truncate mt-0.5 font-normal">
+              {displayedEmail}
+            </span>
           </div>
 
           <p className="mt-2 text-sm text-slate-800 leading-relaxed font-normal break-words">

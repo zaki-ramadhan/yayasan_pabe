@@ -108,7 +108,11 @@ export function AdminPrayerTableRow({
               <span className="text-sm font-normal text-slate-500 block truncate">
                 {maskEmail(item.donorEmail)}
               </span>
-            ) : null}
+            ) : (
+              <span className="text-sm font-normal text-slate-500 block">
+                -
+              </span>
+            )}
           </div>
         </div>
       </TableCell>

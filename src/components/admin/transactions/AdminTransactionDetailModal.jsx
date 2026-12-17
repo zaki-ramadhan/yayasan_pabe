@@ -66,7 +66,9 @@ export function AdminTransactionDetailModal({
             <div className="flex items-center justify-between gap-4">
               <span className="text-slate-700 font-normal shrink-0">Nomor telepon</span>
               <span className="text-slate-900 text-right tabular-nums">
-                {transaction.donorPhone ? maskPhone(transaction.donorPhone) : "-"}
+                {transaction.donorPhone && transaction.donorPhone !== "-"
+                  ? maskPhone(transaction.donorPhone)
+                  : "-"}
               </span>
             </div>
           </div>

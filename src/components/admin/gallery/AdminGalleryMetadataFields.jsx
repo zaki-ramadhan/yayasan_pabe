@@ -69,7 +69,7 @@ export function AdminGalleryMetadataFields({
 
       {setYoutubeUrl && (
         <FormField
-          label="Tautan video YouTube (opsional)"
+          label="Tautan video YouTube"
           helperText="Khusus tautan video publik YouTube untuk dokumentasi kegiatan berdurasi panjang."
         >
           <Input

@@ -68,11 +68,9 @@ export function AdminTransactionTableRow({
             <span className="font-medium text-sm text-slate-900 block leading-tight truncate">
               {item.donorName}
             </span>
-            {item.donorEmail && (
-              <span className="text-sm text-slate-500 block truncate font-normal">
-                {maskEmail(item.donorEmail)}
-              </span>
-            )}
+            <span className="text-sm text-slate-500 block truncate font-normal">
+              {item.donorEmail ? maskEmail(item.donorEmail) : "-"}
+            </span>
           </div>
         </div>
       </TableCell>

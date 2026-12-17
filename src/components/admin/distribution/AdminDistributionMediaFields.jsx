@@ -132,7 +132,7 @@ export function AdminDistributionMediaFields({
       />
 
       <FormField
-        label="Tautan video YouTube (opsional)"
+        label="Tautan video YouTube"
         helperText="Khusus tautan video publik YouTube untuk dokumentasi penyaluran berdurasi panjang."
       >
         <Input

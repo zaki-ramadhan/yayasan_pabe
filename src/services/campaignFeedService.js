@@ -52,15 +52,13 @@ export async function getCampaignDonationsPaginated({ campaignSlug, skip = 0, li
 
     const formattedDonations = dbDonations.map((d) => {
       const isAnon = Boolean(d.isAnonymous);
-      const rawEmail = isAnon
-        ? "hamba.allah***@gmail.com"
-        : (d.donorEmail || (d.donorName ? `${d.donorName.toLowerCase().replace(/[^a-z0-9]/g, ".")}@gmail.com` : "donatur@pabe.id"));
+      const maskedEmail = d.donorEmail ? maskEmail(d.donorEmail) : "";
 
       return {
         id: d.id,
         name: isAnon ? "Hamba Allah" : d.donorName,
         amount: Number(d.amount || 0),
-        email: maskEmail(rawEmail),
+        email: maskedEmail,
         avatar: isAnon ? null : (d.donorAvatar || null),
         date: d.paidAt
           ? (d.paidAt instanceof Date ? d.paidAt.toISOString() : d.paidAt)

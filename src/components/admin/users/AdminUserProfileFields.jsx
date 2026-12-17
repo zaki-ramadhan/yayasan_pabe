@@ -60,7 +60,7 @@ export function AdminUserProfileFields({
           label={
             formData.hasLoginAccess
               ? "Alamat email login"
-              : "Alamat email (opsional)"
+              : "Alamat email"
           }
           required={formData.hasLoginAccess}
           error={errors.email}
@@ -100,7 +100,7 @@ export function AdminUserProfileFields({
           error={errors.gender}
         />
 
-        <FormField label="Nomor WhatsApp (opsional)" error={errors.phone}>
+        <FormField label="Nomor WhatsApp" error={errors.phone}>
           <Input
             type="tel"
             inputMode="tel"

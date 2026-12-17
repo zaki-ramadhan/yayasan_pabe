@@ -7,9 +7,7 @@ export function formatCampaignFromDb(c) {
   if (!c) return null;
   const paidDonations = (c.donations || []).map((d) => {
     const isAnon = Boolean(d.isAnonymous);
-    const rawEmail = isAnon
-      ? "hamba.allah***@gmail.com"
-      : (d.donorEmail || (d.donorName ? `${d.donorName.toLowerCase().replace(/[^a-z0-9]/g, ".")}@gmail.com` : "donatur@pabe.id"));
+    const maskedEmail = d.donorEmail ? maskEmail(d.donorEmail) : "";
 
     return {
       id: d.id,
@@ -17,7 +15,7 @@ export function formatCampaignFromDb(c) {
       donorEmail: isAnon ? null : (d.donorEmail || null),
       name: isAnon ? "Hamba Allah" : d.donorName,
       amount: Number(d.amount || 0),
-      email: maskEmail(rawEmail),
+      email: maskedEmail,
       avatar: isAnon ? null : (d.donorAvatar || null),
       date: d.paidAt
         ? d.paidAt instanceof Date

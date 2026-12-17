@@ -21,7 +21,7 @@ export function RoutineCustomPeriod({ item, onChange }) {
         onClick={() => onChange(item.id, "hasCustomPeriod", !item.hasCustomPeriod)}
         className="flex items-center justify-between w-full py-1 text-sm font-semibold text-slate-800 hover:text-primary transition-colors cursor-pointer select-none"
       >
-        <span>Atur masa berlaku (opsional)</span>
+        <span>Atur masa berlaku</span>
         <ChevronDown
           className={cn(
             "h-4 w-4 text-slate-500 transition-transform duration-200",

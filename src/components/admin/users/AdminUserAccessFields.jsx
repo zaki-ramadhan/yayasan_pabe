@@ -165,7 +165,7 @@ export function AdminUserAccessFields({
             </FormField>
           ) : (
             <FormField
-              label="Ubah kata sandi (opsional)"
+              label="Ubah kata sandi"
               error={errors.password}
             >
               <Input
