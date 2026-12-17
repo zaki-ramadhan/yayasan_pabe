@@ -23,6 +23,7 @@ export function ZakatMuzakkiSection({
   setPrayer,
   errors = {},
   setErrors,
+  isLoggedIn = true,
 }) {
   const clearError = (field) => {
     if (setErrors && errors[field]) {
@@ -37,7 +38,9 @@ export function ZakatMuzakkiSection({
           Data identitas muzakki
         </h3>
         <p className="text-sm font-normal text-slate-600">
-          Identitas diperlukan untuk penerbitan kuitansi zakat resmi yayasan.
+          {isLoggedIn
+            ? "Identitas diperlukan untuk penerbitan kuitansi zakat resmi yayasan."
+            : "Lengkapi alamat email jika ingin menerima bukti pembayaran dan menyimpan transaksi ini ke riwayat akun Anda di kemudian hari."}
         </p>
       </div>
 
@@ -49,7 +52,7 @@ export function ZakatMuzakkiSection({
 
       <FormField
         label="Nama lengkap muzakki"
-        required
+        required={isLoggedIn}
         error={errors.muzakkiName}
       >
         <Input
@@ -66,7 +69,7 @@ export function ZakatMuzakkiSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <FormField
           label="Alamat email aktif"
-          required
+          required={isLoggedIn}
           error={errors.muzakkiEmail}
         >
           <Input
@@ -87,7 +90,7 @@ export function ZakatMuzakkiSection({
         </FormField>
 
         <FormField
-          label="Nomor telepon / WhatsApp (opsional)"
+          label="Nomor telepon / WhatsApp"
           error={errors.muzakkiPhone}
         >
           <Input
@@ -104,7 +107,7 @@ export function ZakatMuzakkiSection({
         </FormField>
       </div>
 
-      <FormField label="NPWP / NIK (opsional)">
+      <FormField label="NPWP / NIK">
         <Input
           value={muzakkiNpwp}
           onChange={(e) => setMuzakkiNpwp(e.target.value.replace(/[^0-9.-]/g, "").slice(0, 20))}
@@ -113,7 +116,7 @@ export function ZakatMuzakkiSection({
         />
       </FormField>
 
-      <FormField label="Doa atau pesan kebaikan (opsional)">
+      <FormField label="Doa atau pesan kebaikan">
         <Textarea
           value={prayer}
           onChange={(e) => setPrayer(sanitizePrayer(e.target.value))}

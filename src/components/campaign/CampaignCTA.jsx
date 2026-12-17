@@ -1,11 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { isCampaignClosed } from "@/lib/formatters";
 import { ASSET_PATHS } from "@/lib/assetConstants";
-import { getCampaignDonateHref } from "@/lib/zisFilter";
+import { safeFetch } from "@/lib/safeFetch";
 
 function subscribeAuth(callback) {
   window.addEventListener("pabe_auth_change", callback);
@@ -35,45 +35,50 @@ export function CampaignCTA({
   variant = "blue",
 }) {
   const userJson = useSyncExternalStore(subscribeAuth, getAuthSnapshot, getAuthServerSnapshot);
+  const [hasActiveRoutine, setHasActiveRoutine] = useState(false);
 
-  let isLoggedIn = false;
+  let currentUser = null;
   try {
     if (userJson) {
-      const user = JSON.parse(userJson);
-      isLoggedIn = Boolean(user && user.id);
+      const parsed = JSON.parse(userJson);
+      if (parsed && parsed.id) {
+        currentUser = parsed;
+      }
     }
   } catch {
-    isLoggedIn = false;
+    currentUser = null;
   }
 
-  if (!ignoreAuthCheck && campaign && (isCampaignClosed(campaign) || isLoggedIn)) {
+  const userEmail = currentUser?.email || "";
+
+  useEffect(() => {
+    if (ignoreAuthCheck || !userEmail) return;
+    let active = true;
+
+    safeFetch(`/api/routine-donations?email=${encodeURIComponent(userEmail)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.success) {
+          setHasActiveRoutine(Boolean(json.hasActive));
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [ignoreAuthCheck, userEmail]);
+
+  if (!ignoreAuthCheck && campaign && (isCampaignClosed(campaign) || (Boolean(userEmail) && hasActiveRoutine))) {
     return null;
   }
 
-  const isZakat =
-    campaign?.slug === "zakat" ||
-    campaign?.categoryId === "zakat" ||
-    campaign?.categorySlug === "zakat" ||
-    campaign?.category?.slug === "zakat" ||
-    campaign?.categoryName?.toLowerCase().includes("zakat") ||
-    campaign?.categoryName?.toLowerCase().includes("ziswaf");
-
-  const effectiveTitle =
-    title || (isZakat ? "Tunaikan Kewajiban Zakat Anda" : "Salurkan Sedekah & Doa Terbaik Anda");
+  const effectiveTitle = title || "Ingin Berbagi Lebih Istiqomah?";
   const effectiveDescription =
     description ||
-    (isZakat
-      ? "Sucikan harta dan bersihkan jiwa dengan menunaikan zakat tepat sasaran kepada 8 asnaf mustahik binaan."
-      : "Satu sedekah tulus Anda menghadirkan senyuman dan harapan bagi saudara yang membutuhkan.");
-  const effectiveButtonText =
-    buttonText || (isZakat ? "Tunaikan Zakat Sekarang" : "Ikut Berdonasi Sekarang");
-  const effectiveHref =
-    buttonHref ||
-    (isZakat
-      ? `/zakat/bayar${campaign?.slug ? `?campaign=${encodeURIComponent(campaign.slug)}` : ""}`
-      : campaign?.slug
-      ? getCampaignDonateHref(campaign)
-      : "/program");
+    "Jadwalkan sedekah rutin mingguan atau bulanan secara otomatis untuk membantu program kebaikan secara berkelanjutan.";
+  const effectiveButtonText = buttonText || "Atur Donasi Rutin";
+  const effectiveHref = buttonHref || "/donasi-rutin";
   const effectiveBannerUrl =
     campaign?.bannerUrl || ASSET_PATHS.BANNERS.CTA_MAIN;
 

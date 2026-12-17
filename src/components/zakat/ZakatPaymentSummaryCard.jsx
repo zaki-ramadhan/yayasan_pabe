@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
+import { GuestLoginHintBanner } from "@/components/donation/GuestLoginHintBanner";
 import { formatRupiah } from "@/lib/formatters";
 import { ZAKAT_TYPES } from "@/constants/zakatTypes";
 import { TurnstileWidget } from "@/components/shared/TurnstileWidget";
@@ -95,6 +96,8 @@ export function ZakatPaymentSummaryCard({
             ? "Mohon tunggu..."
             : "Lanjutkan Pembayaran"}
         </Button>
+
+        <GuestLoginHintBanner label="muzakki" />
       </div>
     </div>
   );

@@ -62,16 +62,7 @@ export function QuickDonateFolder({ defaultCampaignSlug = "beasiswa-pendidikan-a
     }
     setAmountError("");
 
-    const user = getStoredUser();
     const targetUrl = `${getCampaignDonateHref(defaultCampaignSlug)}?amount=${finalAmount}`;
-
-    if (!user) {
-      router.push(
-        `/login?redirect=${encodeURIComponent(targetUrl)}&reason=donation_requires_login`
-      );
-      return;
-    }
-
     router.push(targetUrl);
   };
 

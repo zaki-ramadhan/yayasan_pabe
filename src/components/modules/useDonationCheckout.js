@@ -43,7 +43,7 @@ function getPrayersServerSnapshot() {
 export function useDonationCheckout({ campaign, initialAmount = 50000, initialPrayer = "" }) {
   const router = useRouter();
   const isSubmittingRef = useRef(false);
-  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [isAuthChecking, setIsAuthChecking] = useState(false);
 
   const isZakat = useMemo(() => {
     if (typeof window !== "undefined") {
@@ -132,32 +132,6 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
     const initSessionAndDraft = async () => {
       const user = getStoredUser();
       setCurrentUser(user);
-      if (!user) {
-        const currentUrl =
-          typeof window !== "undefined"
-            ? window.location.pathname + window.location.search
-            : getCampaignDonateHref(campaign);
-        const queryPrayer =
-          typeof window !== "undefined"
-            ? new URLSearchParams(window.location.search).get("prayer")
-            : "";
-        const effectivePrayer = prayer || initialPrayer || queryPrayer || "";
-        saveDonationDraft(campaign?.slug, {
-          amount,
-          isCustomMode,
-          customAmountInput,
-          isAnonymous,
-          donorName,
-          donorPhone,
-          donorEmail,
-          prayer: effectivePrayer,
-          selectedChannelId,
-        });
-        router.replace(
-          `/login?redirect=${encodeURIComponent(currentUrl)}&reason=donation_requires_login`
-        );
-        return;
-      }
 
       const draft = loadDonationDraft(campaign?.slug);
       if (draft) {
@@ -177,6 +151,11 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
         if (draft.selectedChannelId) rawSetSelectedChannelId(draft.selectedChannelId);
         if (draft.donorPhone) setDonorPhone(draft.donorPhone);
         clearDonationDraft();
+      }
+
+      if (!user) {
+        setIsAuthChecking(false);
+        return;
       }
 
       if (user.name && user.name !== "Pengguna Google" && user.name !== "Pengguna Facebook") {
@@ -228,9 +207,13 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
       newErrors.amount = `Nominal donasi maksimal ${channelLimits.label} adalah ${formatRupiah(channelLimits.maxAmount)}`;
     }
 
-    const nameVal = validateName(donorName, false);
-    if (!nameVal.isValid) {
-      newErrors.donorName = nameVal.message;
+    const isLoggedIn = Boolean(currentUser);
+
+    if (isLoggedIn || donorName.trim()) {
+      const nameVal = validateName(donorName, isLoggedIn ? false : isAnonymous);
+      if (!nameVal.isValid) {
+        newErrors.donorName = nameVal.message;
+      }
     }
 
     if (donorPhone && donorPhone.trim()) {
@@ -240,9 +223,11 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
       }
     }
 
-    const emailVal = validateEmail(donorEmail, true);
-    if (!emailVal.isValid) {
-      newErrors.donorEmail = emailVal.message || "Email donatur wajib diisi dengan format yang benar.";
+    if (isLoggedIn || donorEmail.trim()) {
+      const emailVal = validateEmail(donorEmail, isLoggedIn);
+      if (!emailVal.isValid) {
+        newErrors.donorEmail = emailVal.message || "Email donatur wajib diisi dengan format yang benar.";
+      }
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -287,7 +272,8 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
       const idempotencyKey = generateIdempotencyKey();
       const sanitizedPrayer = prayer.trim().replace(/\s+/g, " ");
 
-      const effectiveDonorName = donorName.trim();
+      const effectiveDonorName = donorName.trim() || "Hamba Allah";
+      const effectiveAnonymous = Boolean(isAnonymous || !donorName.trim());
 
       const res = await safeFetch("/api/donations", {
         method: "POST",
@@ -302,8 +288,8 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
           donorName: effectiveDonorName,
           donorEmail: donorEmail.trim(),
           donorPhone: donorPhone.trim(),
-          donorAvatar: isAnonymous ? null : resolveUserAvatar(currentUser),
-          isAnonymous,
+          donorAvatar: effectiveAnonymous ? null : resolveUserAvatar(currentUser),
+          isAnonymous: effectiveAnonymous,
           prayer: sanitizedPrayer,
           idempotencyKey,
           turnstileToken,
@@ -404,6 +390,7 @@ export function useDonationCheckout({ campaign, initialAmount = 50000, initialPr
 
   return {
     isAuthChecking,
+    isLoggedIn: Boolean(currentUser),
     amount,
     isCustomMode,
     customAmountInput,

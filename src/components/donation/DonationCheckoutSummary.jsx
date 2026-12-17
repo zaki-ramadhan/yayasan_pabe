@@ -1,6 +1,7 @@
 import { formatRupiah } from "@/lib/formatters";
 import { DONATION_LIMITS } from "@/lib/security";
 import { Button } from "@/components/ui/Button";
+import { GuestLoginHintBanner } from "@/components/donation/GuestLoginHintBanner";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { RibbonBadge } from "@/components/ui/RibbonBadge";
 import { SummaryRow } from "@/components/donation/SummaryRow";
@@ -111,6 +112,8 @@ export function DonationCheckoutSummary({
               ? "Mohon tunggu..."
               : "Lanjutkan Pembayaran"}
           </Button>
+
+          <GuestLoginHintBanner label={isZakat ? "muzakki" : "donatur"} />
         </div>
       </div>
     </div>

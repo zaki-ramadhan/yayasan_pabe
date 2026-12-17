@@ -179,17 +179,11 @@ export function CampaignPrayersSidebar({ initialDonors = [], campaignSlug, isZis
       toast.error(prayerValidation.message);
       return;
     }
-    const user = getStoredUser();
     const campaignTarget = isZis ? { slug: campaignSlug, categorySlug: "zis" } : campaignSlug;
     const donateUrl = `${getCampaignDonateHref(campaignTarget)}?prayer=${encodeURIComponent(trimmed)}`;
 
-    if (!user) {
-      toast.info("Masuk akun dan selesaikan donasi untuk menitipkan doa.");
-      router.push(`/login?redirect=${encodeURIComponent(donateUrl)}&reason=donation_requires_login`);
-    } else {
-      toast.info("Lanjutkan donasi terlebih dahulu untuk menitipkan doa.");
-      router.push(donateUrl);
-    }
+    toast.info("Lanjutkan donasi terlebih dahulu untuk menitipkan doa.");
+    router.push(donateUrl);
   };
 
   if (allPrayers.length === 0) {

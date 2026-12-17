@@ -10,6 +10,8 @@ export function FloatingRoutineDonateButton() {
   const isDonationPage =
     pathname?.startsWith("/program") ||
     pathname?.startsWith("/zis") ||
+    pathname?.startsWith("/zakat") ||
+    pathname?.startsWith("/invoice") ||
     pathname?.startsWith("/campaign") ||
     pathname?.startsWith("/donasi-rutin") ||
     pathname?.startsWith("/kalkulator-zakat");

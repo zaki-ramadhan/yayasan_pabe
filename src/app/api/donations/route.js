@@ -112,7 +112,10 @@ export async function POST(request) {
       );
     }
 
-    if (!body.isAnonymous) {
+    const authState = await getAuthenticatedUser(request);
+    const sessionUser = authState?.user || null;
+
+    if (!body.isAnonymous && (sessionUser || (body.donorName && String(body.donorName).trim()))) {
       const nameVal = validateName(body.donorName);
       if (!nameVal.isValid) {
         return NextResponse.json(
@@ -122,8 +125,8 @@ export async function POST(request) {
       }
     }
 
-    if (body.donorPhone) {
-      const phoneVal = validatePhone(body.donorPhone);
+    if (body.donorPhone && String(body.donorPhone).trim() && String(body.donorPhone).trim() !== "-") {
+      const phoneVal = validatePhone(body.donorPhone, { isRequired: false });
       if (!phoneVal.isValid) {
         return NextResponse.json(
           { success: false, message: phoneVal.message },
@@ -132,8 +135,6 @@ export async function POST(request) {
       }
     }
 
-    const authState = await getAuthenticatedUser(request);
-    const sessionUser = authState?.user || null;
     const rawIdempotencyKey =
       typeof body.idempotencyKey === "string" ? body.idempotencyKey.trim() : "";
     const safeIdempotencyKey = rawIdempotencyKey.startsWith("ROUTINE_EXEC_")

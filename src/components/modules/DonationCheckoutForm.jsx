@@ -11,6 +11,7 @@ import { useDonationCheckout, NOMINAL_PRESETS } from "./useDonationCheckout";
 export function DonationCheckoutForm({ campaign, initialAmount = 50000, initialPrayer = "" }) {
   const {
     isAuthChecking,
+    isLoggedIn,
     amount,
     isCustomMode,
     customAmountInput,
@@ -54,15 +55,6 @@ export function DonationCheckoutForm({ campaign, initialAmount = 50000, initialP
     turnstileRef,
   } = useDonationCheckout({ campaign, initialAmount, initialPrayer });
 
-  if (isAuthChecking) {
-    return (
-      <div className="bg-white rounded-xl border border-slate-300 p-10 text-center space-y-3 max-w-lg mx-auto">
-        <div className="w-8 h-8 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-        <p className="text-sm font-medium text-slate-700">Memverifikasi sesi masuk donatur...</p>
-      </div>
-    );
-  }
-
   return (
     <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <div className="lg:col-span-7 space-y-4">
@@ -103,6 +95,7 @@ export function DonationCheckoutForm({ campaign, initialAmount = 50000, initialP
           onPrayerChange={handlePrayerChange}
           hasExistingPrayer={hasExistingPrayer}
           isZakat={isZakat}
+          isLoggedIn={isLoggedIn}
         />
       </div>
 

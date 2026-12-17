@@ -80,6 +80,7 @@ export function useZakatCheckout({
   const [muzakkiPhone, setMuzakkiPhone] = useState("");
   const [muzakkiEmail, setMuzakkiEmail] = useState("");
   const [isEmailLocked, setIsEmailLocked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [muzakkiNpwp, setMuzakkiNpwp] = useState("");
   const [prayer, setPrayer] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -94,16 +95,8 @@ export function useZakatCheckout({
 
   useEffect(() => {
     const user = getStoredUser();
-    if (!user) {
-      const currentUrl =
-        typeof window !== "undefined"
-          ? window.location.pathname + window.location.search
-          : "/zakat/bayar";
-      router.replace(
-        `/login?redirect=${encodeURIComponent(currentUrl)}&reason=donation_requires_login`
-      );
-      return;
-    }
+    if (!user) return;
+    setIsLoggedIn(true);
 
     if (user.name && user.name !== "Pengguna Google" && user.name !== "Pengguna Facebook") {
       setMuzakkiName(user.name);
@@ -131,14 +124,18 @@ export function useZakatCheckout({
       newErrors.amount = `Nominal zakat maksimal ${channelLimits.label} adalah ${formatRupiah(channelLimits.maxAmount)}.`;
     }
 
-    const nameVal = validateName(muzakkiName, false);
-    if (!nameVal.isValid) {
-      newErrors.muzakkiName = nameVal.message || "Nama lengkap wajib diisi.";
+    if (isLoggedIn || muzakkiName.trim()) {
+      const nameVal = validateName(muzakkiName, isLoggedIn ? false : isAnonymous);
+      if (!nameVal.isValid) {
+        newErrors.muzakkiName = nameVal.message || "Nama lengkap wajib diisi.";
+      }
     }
 
-    const emailVal = validateEmail(muzakkiEmail, true);
-    if (!emailVal.isValid) {
-      newErrors.muzakkiEmail = emailVal.message || "Alamat email aktif wajib diisi.";
+    if (isLoggedIn || muzakkiEmail.trim()) {
+      const emailVal = validateEmail(muzakkiEmail, isLoggedIn);
+      if (!emailVal.isValid) {
+        newErrors.muzakkiEmail = emailVal.message || "Alamat email aktif wajib diisi.";
+      }
     }
 
     if (muzakkiPhone && muzakkiPhone.trim()) {
@@ -161,7 +158,8 @@ export function useZakatCheckout({
       isSubmittingRef.current = true;
 
       const idempotencyKey = generateIdempotencyKey();
-      const rawName = muzakkiName.trim();
+      const rawName = muzakkiName.trim() || "Hamba Allah";
+      const effectiveAnonymous = Boolean(isAnonymous || !muzakkiName.trim());
 
       let finalPrayer = sanitizePrayer(prayer || "");
       if (muzakkiNpwp && muzakkiNpwp.trim()) {
@@ -182,7 +180,7 @@ export function useZakatCheckout({
         donorName: rawName,
         donorEmail: muzakkiEmail.trim().toLowerCase(),
         donorPhone: muzakkiPhone.trim() || undefined,
-        isAnonymous: Boolean(isAnonymous),
+        isAnonymous: effectiveAnonymous,
         prayer: finalPrayer,
         idempotencyKey,
         turnstileToken,
@@ -352,6 +350,7 @@ export function useZakatCheckout({
     muzakkiEmail,
     setMuzakkiEmail,
     isEmailLocked,
+    isLoggedIn,
     muzakkiNpwp,
     setMuzakkiNpwp,
     prayer,

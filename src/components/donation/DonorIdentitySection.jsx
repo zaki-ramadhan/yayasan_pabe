@@ -24,6 +24,7 @@ export function DonorIdentitySection({
   onPrayerChange,
   hasExistingPrayer = false,
   isZakat = false,
+  isLoggedIn = true,
 }) {
   const clearError = (field) => {
     if (setErrors && errors[field]) {
@@ -38,6 +39,12 @@ export function DonorIdentitySection({
         title={isZakat ? "Data muzakki & niat kebaikan" : "Data donatur & doa kebaikan"}
       />
 
+      {!isLoggedIn && (
+        <p className="text-xs sm:text-sm text-slate-600 -mt-1">
+          Lengkapi alamat email jika ingin menerima bukti pembayaran dan menyimpan transaksi ini ke riwayat akun Anda di kemudian hari.
+        </p>
+      )}
+
       <AnonymousCheckbox
         checked={isAnonymous}
         onChange={(val) => {
@@ -47,12 +54,12 @@ export function DonorIdentitySection({
 
       <FormField
         label={isZakat ? "Nama lengkap muzakki" : "Nama lengkap"}
-        required
+        required={isLoggedIn}
         error={errors.donorName}
       >
         <Input
           type="text"
-          required
+          required={isLoggedIn}
           value={donorName}
           minLength={FIELD_LIMITS.NAME.min}
           maxLength={FIELD_LIMITS.NAME.max}
@@ -69,14 +76,15 @@ export function DonorIdentitySection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <FormField
           label="Alamat email aktif"
-          required
+          required={isLoggedIn}
           error={errors.donorEmail}
         >
           <Input
             type="email"
             inputMode="email"
             spellCheck={false}
-            required
+            value={donorEmail}
+            required={isLoggedIn}
             isLocked={isEmailLocked}
             lockedNotice="Email terisi otomatis dari akun Anda. Silakan sesuaikan lewat profil."
             tabIndex={isEmailLocked ? -1 : undefined}
@@ -95,7 +103,7 @@ export function DonorIdentitySection({
         </FormField>
 
         <FormField
-          label="Nomor telepon / WhatsApp (opsional)"
+          label="Nomor telepon / WhatsApp"
           error={errors.donorPhone}
         >
           <Input

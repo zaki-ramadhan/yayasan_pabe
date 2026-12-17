@@ -54,6 +54,45 @@ export default function ZakatBayarLoading() {
           </div>
 
           <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
+            <div className="space-y-1">
+              <Skeleton className="h-5 w-48 rounded" />
+              <Skeleton className="h-4 w-72 rounded" />
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-28 rounded" />
+                <div className="space-y-2">
+                  {[1, 2, 3, 4, 5].map((i) => (
+                    <div
+                      key={`qris-${i}`}
+                      className="p-2.5 sm:p-3 rounded-lg border border-slate-200 flex items-center gap-2.5 sm:gap-3"
+                    >
+                      <Skeleton className="w-4 h-4 rounded-full shrink-0" />
+                      <Skeleton className="w-11 h-6 rounded shrink-0" />
+                      <Skeleton className="h-4 w-48 rounded" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-36 rounded" />
+                <div className="space-y-2">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div
+                      key={`va-${i}`}
+                      className="p-2.5 sm:p-3 rounded-lg border border-slate-200 flex items-center gap-2.5 sm:gap-3"
+                    >
+                      <Skeleton className="w-4 h-4 rounded-full shrink-0" />
+                      <Skeleton className="w-11 h-6 rounded shrink-0" />
+                      <Skeleton className="h-4 w-56 rounded" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
             <div className="space-y-1 pb-2 border-b border-slate-200">
               <Skeleton className="h-5 w-44 rounded" />
               <Skeleton className="h-4 w-72 rounded" />
@@ -72,45 +111,6 @@ export default function ZakatBayarLoading() {
             </div>
             <Skeleton className="h-11 w-full rounded-lg" />
             <Skeleton className="h-20 w-full rounded-lg" />
-          </div>
-
-          <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
-            <div className="space-y-1">
-              <Skeleton className="h-5 w-48 rounded" />
-              <Skeleton className="h-4 w-72 rounded" />
-            </div>
-            <div className="space-y-4">
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-28 rounded" />
-                <div className="space-y-2">
-                  {[1, 2, 3].map((i) => (
-                    <div
-                      key={`qris-${i}`}
-                      className="p-2.5 sm:p-3 rounded-lg border border-slate-200 flex items-center gap-2.5 sm:gap-3"
-                    >
-                      <Skeleton className="w-4 h-4 rounded-full shrink-0" />
-                      <Skeleton className="w-11 h-6 rounded shrink-0" />
-                      <Skeleton className="h-4 w-48 rounded" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Skeleton className="h-4 w-36 rounded" />
-                <div className="space-y-2">
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <div
-                      key={`va-${i}`}
-                      className="p-2.5 sm:p-3 rounded-lg border border-slate-200 flex items-center gap-2.5 sm:gap-3"
-                    >
-                      <Skeleton className="w-4 h-4 rounded-full shrink-0" />
-                      <Skeleton className="w-11 h-6 rounded shrink-0" />
-                      <Skeleton className="h-4 w-56 rounded" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -150,7 +150,10 @@ export default function ZakatBayarLoading() {
                 <Skeleton className="h-6 w-32 rounded" />
               </div>
             </div>
-            <Skeleton className="h-12 w-full rounded-lg" />
+            <div className="space-y-2.5 pt-1">
+              <Skeleton className="h-12 w-full rounded-lg" />
+              <Skeleton className="h-3.5 w-52 mx-auto rounded" />
+            </div>
           </div>
         </div>
       </div>

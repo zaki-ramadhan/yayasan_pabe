@@ -40,6 +40,7 @@ export function ZakatCheckoutForm({
     muzakkiEmail,
     setMuzakkiEmail,
     isEmailLocked,
+    isLoggedIn,
     muzakkiNpwp,
     setMuzakkiNpwp,
     prayer,
@@ -91,26 +92,6 @@ export function ZakatCheckoutForm({
         )}
 
         <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
-          <ZakatMuzakkiSection
-            isAnonymous={isAnonymous}
-            setIsAnonymous={setIsAnonymous}
-            muzakkiName={muzakkiName}
-            setMuzakkiName={setMuzakkiName}
-            muzakkiPhone={muzakkiPhone}
-            setMuzakkiPhone={setMuzakkiPhone}
-            muzakkiEmail={muzakkiEmail}
-            setMuzakkiEmail={setMuzakkiEmail}
-            isEmailLocked={isEmailLocked}
-            muzakkiNpwp={muzakkiNpwp}
-            setMuzakkiNpwp={setMuzakkiNpwp}
-            prayer={prayer}
-            setPrayer={setPrayer}
-            errors={errors}
-            setErrors={setErrors}
-          />
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-slate-900">
               Pilih saluran pembayaran
@@ -130,6 +111,27 @@ export function ZakatCheckoutForm({
             channels={PAYMENT_CHANNELS}
             selectedChannelId={selectedChannelId}
             onSelectChannel={setSelectedChannelId}
+          />
+        </div>
+
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-300 space-y-4 shadow-xs">
+          <ZakatMuzakkiSection
+            isAnonymous={isAnonymous}
+            setIsAnonymous={setIsAnonymous}
+            muzakkiName={muzakkiName}
+            setMuzakkiName={setMuzakkiName}
+            muzakkiPhone={muzakkiPhone}
+            setMuzakkiPhone={setMuzakkiPhone}
+            muzakkiEmail={muzakkiEmail}
+            setMuzakkiEmail={setMuzakkiEmail}
+            isEmailLocked={isEmailLocked}
+            muzakkiNpwp={muzakkiNpwp}
+            setMuzakkiNpwp={setMuzakkiNpwp}
+            prayer={prayer}
+            setPrayer={setPrayer}
+            errors={errors}
+            setErrors={setErrors}
+            isLoggedIn={isLoggedIn}
           />
         </div>
       </div>
