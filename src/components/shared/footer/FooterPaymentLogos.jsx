@@ -9,8 +9,11 @@ const DEFAULT_PAYMENT_LOGOS = [
   { name: "Bank BNI", src: ASSET_PATHS.PAYMENTS.BNI, alt: "Bank BNI" },
   { name: "Bank BRI", src: ASSET_PATHS.PAYMENTS.BRI, alt: "Bank BRI" },
   { name: "Bank Permata", src: ASSET_PATHS.PAYMENTS.PERMATA, alt: "Bank Permata" },
+  { name: "Bank BSI", src: ASSET_PATHS.PAYMENTS.BSI, alt: "Bank BSI" },
   { name: "GoPay", src: ASSET_PATHS.PAYMENTS.GOPAY, alt: "GoPay" },
   { name: "ShopeePay", src: ASSET_PATHS.PAYMENTS.SHOPEEPAY, alt: "ShopeePay" },
+  { name: "DANA", src: ASSET_PATHS.PAYMENTS.DANA, alt: "DANA" },
+  { name: "OVO", src: ASSET_PATHS.PAYMENTS.OVO, alt: "OVO" },
 ];
 
 /**
