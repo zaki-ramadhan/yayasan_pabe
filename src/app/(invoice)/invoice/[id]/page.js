@@ -6,6 +6,7 @@ import { getAuthenticatedUser } from "@/lib/serverAuth";
 import { isZisTransaction } from "@/lib/zisFilter";
 import { InvoiceDisplay } from "@/components/modules/InvoiceDisplay";
 import { InvoiceHeader } from "@/components/invoice/InvoiceHeader";
+import { getActivePaymentGateway } from "@/lib/xenditConfig";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -50,7 +51,7 @@ export default async function InvoicePage({ params, searchParams }) {
         ]}
       />
 
-      <InvoiceDisplay donation={donation} />
+      <InvoiceDisplay donation={donation} activeGateway={getActivePaymentGateway()} />
     </main>
   );
 }

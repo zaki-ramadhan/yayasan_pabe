@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useSyncExternalStore } from "react";
 import { toast } from "@/hooks/useToast";
 import { copyToClipboard } from "@/lib/clipboard";
 import { PAYMENT_CHANNELS } from "@/data/paymentChannels";
@@ -22,7 +22,13 @@ export {
   DevInvoiceSandboxBar,
 };
 
-export function InvoiceDisplay({ donation: initialDonation }) {
+const emptySubscribe = () => () => {};
+const getClientOrigin = () =>
+  typeof window !== "undefined" ? window.location.origin : "https://payungberkah.or.id";
+const getServerOrigin = () =>
+  process.env.NEXT_PUBLIC_APP_URL || "https://payungberkah.or.id";
+
+export function InvoiceDisplay({ donation: initialDonation, activeGateway = "" }) {
   const [currentStatus, setCurrentStatus] = useState(initialDonation?.status || "PENDING");
   const [paidAt, setPaidAt] = useState(initialDonation?.paidAt || null);
   const [copiedVa, setCopiedVa] = useState(false);
@@ -183,11 +189,14 @@ export function InvoiceDisplay({ donation: initialDonation }) {
 
   const campaignImage = donation.campaignImage || donation.campaign?.imageUrl || "";
 
+  const shareOrigin = useSyncExternalStore(
+    emptySubscribe,
+    getClientOrigin,
+    getServerOrigin
+  );
+
   const shareText = encodeURIComponent(
-    buildDonationShareText(
-      donation,
-      typeof window !== "undefined" ? window.location.origin : "https://yayasanpayungberkah.org"
-    )
+    buildDonationShareText(donation, shareOrigin)
   );
 
   return (
@@ -210,6 +219,7 @@ export function InvoiceDisplay({ donation: initialDonation }) {
         {process.env.NODE_ENV === "development" && (
           <DevInvoiceSandboxBar
             donation={donation}
+            activeGateway={activeGateway}
             onStatusChange={handleStatusChange}
           />
         )}

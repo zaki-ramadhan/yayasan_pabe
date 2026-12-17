@@ -9,7 +9,6 @@ import { QRCodeSVG } from "qrcode.react";
 import { ASSET_PATHS } from "@/lib/assetConstants";
 import { copyToClipboard } from "@/lib/clipboard";
 import { toast } from "@/hooks/useToast";
-import { downloadQrisImage } from "@/lib/qrisCanvasExporter";
 
 /**
  * Komponen presentasi kanal pembayaran QRIS (Dinamis / Gambar / Fallback)
@@ -30,7 +29,35 @@ export function InvoiceQrisSection({
   const handleDownload = async () => {
     setIsDownloading(true);
     try {
-      await downloadQrisImage({ donation, effectiveSimulatorUrl });
+      const img = new window.Image();
+      img.crossOrigin = "anonymous";
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = "/img/branding/payments/qris-standee.webp";
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+
+      const pngBlob = await new Promise((resolve) =>
+        canvas.toBlob(resolve, "image/png")
+      );
+      if (!pngBlob) throw new Error("Gagal mengonversi gambar QRIS.");
+
+      const blobUrl = URL.createObjectURL(pngBlob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = "QRIS-Yayasan-Payung-Berkah.png";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(blobUrl);
+    } catch {
+      toast.error("Gagal mengunduh gambar QRIS.");
     } finally {
       setIsDownloading(false);
     }
@@ -48,14 +75,14 @@ export function InvoiceQrisSection({
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-2 space-y-3.5 text-center">
-      <div className="p-4 bg-white rounded-xl border border-slate-300 shadow-2xs flex flex-col items-center">
-        <div className="relative w-[210px] h-[210px] sm:w-[230px] sm:h-[230px] overflow-hidden rounded-lg bg-white flex items-center justify-center">
+    <div className="flex flex-col items-center justify-center py-2 space-y-4 text-center">
+      <div className="bg-white flex flex-col items-center">
+        <div className="relative w-[176px] h-[176px] sm:w-[192px] sm:h-[192px] overflow-hidden bg-white flex items-center justify-center">
           {donation.qrString ? (
             <QRCodeSVG
               id="qris-svg-code"
               value={donation.qrString}
-              size={230}
+              size={192}
               level="M"
               className="w-full h-full object-contain"
             />
@@ -63,8 +90,8 @@ export function InvoiceQrisSection({
             <Image
               src={donation.qrCodeUrl}
               alt="QRIS Resmi Yayasan Payung Berkah"
-              width={230}
-              height={230}
+              width={192}
+              height={192}
               unoptimized
               className="w-full h-full object-contain select-none"
             />
@@ -72,8 +99,8 @@ export function InvoiceQrisSection({
             <Image
               src={ASSET_PATHS.PAYMENTS.QRIS_BARCODE}
               alt="QRIS Resmi Yayasan Payung Berkah"
-              width={230}
-              height={230}
+              width={192}
+              height={192}
               priority
               className="w-full h-full object-contain select-none pointer-events-none"
             />
@@ -81,8 +108,8 @@ export function InvoiceQrisSection({
         </div>
       </div>
 
-      <div className="space-y-0.5 text-center">
-        <span className="text-base sm:text-lg font-bold text-slate-900 tracking-tight block">
+      <div className="space-y-0.5 text-center pt-0.5">
+        <span className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight block">
           YAYASAN PAYUNG BERKAH
         </span>
         <p className="text-xs text-slate-500 font-medium">

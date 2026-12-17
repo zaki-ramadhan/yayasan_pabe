@@ -31,8 +31,8 @@ export function InvoiceMandiriSection({ billerCode = "70012", billKey = "" }) {
 
   return (
     <div className="space-y-3.5 py-1">
-      <div className="rounded-xl border border-slate-300 bg-slate-50/70 divide-y divide-slate-200 overflow-hidden shadow-2xs">
-        <div className="p-3 sm:p-3.5 flex items-center justify-between gap-3">
+      <div className="divide-y divide-slate-200">
+        <div className="pb-3 flex items-center justify-between gap-3">
           <div>
             <span className="text-xs text-slate-500 block font-normal">
               Kode Perusahaan
@@ -60,7 +60,7 @@ export function InvoiceMandiriSection({ billerCode = "70012", billKey = "" }) {
           </button>
         </div>
 
-        <div className="p-3 sm:p-3.5 flex items-center justify-between gap-3 bg-white">
+        <div className="pt-3 flex items-center justify-between gap-3">
           <div>
             <span className="text-xs text-slate-500 block font-normal">
               Nomor Pelanggan (Kode Bayar)

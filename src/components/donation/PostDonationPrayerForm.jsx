@@ -104,12 +104,12 @@ export function PostDonationPrayerForm({
           variant="inline"
         />
 
-        <div className="flex justify-end pt-0.5">
+        <div className="pt-1">
           <Button
             type="submit"
             isLoading={isSubmitting}
             disabled={isSubmitting}
-            className="text-xs px-3.5 py-1.5 h-auto rounded-lg font-medium cursor-pointer"
+            className="w-full h-10 rounded-lg text-sm font-medium cursor-pointer"
           >
             {isSubmitting ? "Mengirim..." : "Kirim doa"}
           </Button>

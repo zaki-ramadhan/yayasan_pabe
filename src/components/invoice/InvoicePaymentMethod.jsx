@@ -3,6 +3,7 @@
 import { InvoicePaymentStatusBanner } from "./InvoicePaymentStatusBanner";
 import { Badge } from "@/components/ui/Badge";
 import { InvoiceQrisSection } from "./InvoiceQrisSection";
+import { InvoiceEwalletSection } from "./InvoiceEwalletSection";
 import { InvoiceMandiriSection } from "./InvoiceMandiriSection";
 import { InvoiceVirtualAccountSection } from "./InvoiceVirtualAccountSection";
 
@@ -21,10 +22,10 @@ export function InvoicePaymentMethod({ donation, copiedVa, onCopyVa }) {
     return <InvoicePaymentStatusBanner donation={donation} />;
   }
 
+  const isEwallet = donation.paymentChannelType === "EWALLET";
   const isQris =
-    donation.paymentChannelType === "QRIS" ||
-    donation.paymentChannelId === "qris" ||
-    donation.paymentChannelType === "EWALLET";
+    !isEwallet &&
+    (donation.paymentChannelType === "QRIS" || donation.paymentChannelId === "qris");
   const isMandiri = donation.paymentChannelId === "mandiri_va";
   const isVa =
     (donation.paymentChannelType === "VA" || String(donation.paymentChannelId).endsWith("_va")) &&
@@ -48,7 +49,9 @@ export function InvoicePaymentMethod({ donation, copiedVa, onCopyVa }) {
             {donation.paymentChannelName}
           </h2>
           <p className="text-sm text-slate-600 mt-0.5 line-clamp-1">
-            {isQris
+            {isEwallet
+              ? `Selesaikan pembayaran melalui aplikasi ${donation.paymentChannelName || "E-Wallet"}.`
+              : isQris
               ? "Scan kode QR via m-Banking atau E-Wallet."
               : isMandiri
               ? "Bayar via Multipayment di Livin' by Mandiri."
@@ -63,6 +66,8 @@ export function InvoicePaymentMethod({ donation, copiedVa, onCopyVa }) {
             : "VA"}
         </Badge>
       </div>
+
+      {isEwallet && <InvoiceEwalletSection donation={donation} />}
 
       {isQris && (
         <InvoiceQrisSection

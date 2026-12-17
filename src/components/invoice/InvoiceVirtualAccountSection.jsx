@@ -12,7 +12,7 @@ import { CopyIcon as Copy } from "@solar-icons/react/line-duotone/copy";
 export function InvoiceVirtualAccountSection({ vaNumber = "", copiedVa = false, onCopyVa }) {
   return (
     <div className="space-y-3 py-1">
-      <div className="p-3 sm:p-3.5 flex items-center justify-between gap-3 rounded-xl border border-slate-300 bg-white shadow-2xs">
+      <div className="flex items-center justify-between gap-3">
         <div>
           <span className="text-xs text-slate-500 block font-normal">
             Nomor Virtual Account

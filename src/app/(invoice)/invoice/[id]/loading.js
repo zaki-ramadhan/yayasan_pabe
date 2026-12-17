@@ -20,9 +20,9 @@ export default function InvoiceLoading() {
               src={ASSET_PATHS.BRANDING.LOGO}
               alt="Logo Yayasan Payung Berkah"
               width={36}
-              height={36}
+              height={14}
               priority
-              className="object-contain"
+              className="w-full h-auto object-contain"
             />
           </div>
           <span className="font-semibold text-sm sm:text-base text-slate-900 tracking-tight">
@@ -55,13 +55,11 @@ export default function InvoiceLoading() {
               </Badge>
             </div>
 
-            <div className="flex flex-col items-center justify-center py-2 space-y-3.5 text-center">
-              <div className="p-3 bg-white rounded-xl border border-slate-300 shadow-2xs">
-                <Skeleton className="w-[210px] h-[210px] sm:w-[230px] sm:h-[230px] rounded-lg" />
-              </div>
+            <div className="flex flex-col items-center justify-center py-2 space-y-4 text-center">
+              <Skeleton className="w-[176px] h-[176px] sm:w-[192px] sm:h-[192px] rounded-md" />
 
-              <div className="space-y-1 text-center">
-                <span className="text-base sm:text-lg font-bold text-slate-900 tracking-tight block">
+              <div className="space-y-0.5 text-center pt-0.5">
+                <span className="text-base sm:text-lg font-semibold text-slate-900 tracking-tight block">
                   YAYASAN PAYUNG BERKAH
                 </span>
                 <div className="flex items-center justify-center gap-1.5 text-xs text-slate-600 font-medium">
@@ -69,7 +67,8 @@ export default function InvoiceLoading() {
                 </div>
               </div>
 
-              <div className="flex flex-col items-center pt-0.5 w-full">
+              <div className="flex flex-col items-center gap-2 w-full max-w-xs pt-1">
+                <Skeleton className="h-9 w-full rounded-lg" />
                 <Skeleton className="h-3.5 w-56 rounded" />
               </div>
             </div>
@@ -89,7 +88,7 @@ export default function InvoiceLoading() {
             <div className="bg-white rounded-t-xl border-t border-x border-slate-300 p-5 sm:p-6 sm:py-4 pb-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <Skeleton className="h-4 w-28 rounded" />
-                <Skeleton className="h-6 w-36 rounded-md bg-slate-200" />
+                <Skeleton className="h-6 w-28 rounded-md bg-slate-200" />
               </div>
 
               <div className="flex items-center justify-between gap-2 text-sm pt-0.5">
@@ -141,8 +140,8 @@ export default function InvoiceLoading() {
                         src={ASSET_PATHS.BRANDING.LOGO}
                         alt="Logo Yayasan PABE"
                         width={40}
-                        height={40}
-                        className="w-full h-full object-contain select-none"
+                        height={16}
+                        className="w-full h-auto object-contain select-none"
                       />
                     </div>
                     <Skeleton className="h-4 w-44 rounded flex-1" />

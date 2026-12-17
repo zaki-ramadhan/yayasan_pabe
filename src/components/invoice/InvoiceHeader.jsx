@@ -43,9 +43,9 @@ export function InvoiceHeader({ initialUser = null }) {
             src={ASSET_PATHS.BRANDING.LOGO}
             alt="Logo Yayasan Payung Berkah"
             width={36}
-            height={36}
+            height={14}
             priority
-            className="object-contain"
+            className="w-full h-auto object-contain"
           />
         </div>
         <span className="font-semibold text-sm sm:text-base text-slate-900 tracking-tight group-hover:text-primary transition-colors">

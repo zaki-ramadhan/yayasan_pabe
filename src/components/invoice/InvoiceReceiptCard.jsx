@@ -12,6 +12,23 @@ import { ASSET_PATHS } from "@/lib/assetConstants";
 import { getTransactionVocabulary } from "@/lib/zisFilter";
 import { getZakatTypeLabel } from "@/constants/zakatTypes";
 
+function formatCompactDateTime(dateInput) {
+  if (!dateInput) return "Lunas";
+  const d = new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return "Lunas";
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "Asia/Jakarta",
+  }).formatToParts(d);
+  const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${map.day}/${map.month}/${map.year}, ${map.hour}:${map.minute} WIB`;
+}
+
 /**
  * Physical receipt / bill card presentation for donation invoices
  * @param {object} props
@@ -40,51 +57,59 @@ export function InvoiceReceiptCard({
             {vocab.billLabel}
           </span>
           <StatusBadge
+            className="max-w-none shrink-0"
             status={donation.status}
             label={
               donation.status === "PAID"
-                ? "Lunas Terverifikasi"
+                ? "Lunas"
                 : donation.status === "EXPIRED"
                 ? "Kedaluwarsa"
                 : donation.status === "CANCELLED"
                 ? "Dibatalkan"
-                : "Menunggu Pembayaran"
+                : "Menunggu Bayar"
             }
           />
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-sm">
+        <div className="flex items-center justify-between gap-3 text-sm">
           <button
             type="button"
             onClick={onCopyInvoiceId}
             aria-label="Salin nomor invoice"
-            className="inline-flex items-center gap-1.5 text-slate-900 font-medium hover:text-slate-700 transition-colors cursor-pointer group text-left"
+            title={donation.invoiceId}
+            className="inline-flex items-center gap-1.5 min-w-0 max-w-[145px] sm:max-w-[165px] text-slate-900 font-medium hover:text-slate-700 transition-colors cursor-pointer group text-left"
           >
-            <span className="select-all">{donation.invoiceId}</span>
+            <span className="select-all truncate">{donation.invoiceId}</span>
             {copiedInvoice ? (
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
             ) : (
               <Copy className="w-3 h-3 text-slate-400 group-hover:text-slate-600 shrink-0 transition-colors" />
             )}
           </button>
-          {donation.status === "PAID" ? (
-            <div className="text-emerald-700 font-medium text-xs sm:text-sm">
-              {donation.paidAt ? formatDate(donation.paidAt, { withTime: true }) : "Pembayaran Berhasil"}
-            </div>
-          ) : donation.status === "EXPIRED" ? (
-            <div className="text-rose-600 font-medium text-xs sm:text-sm">
-              Waktu Habis
-            </div>
-          ) : donation.status === "CANCELLED" ? (
-            <div className="text-slate-500 font-medium text-xs sm:text-sm">
-              Dibatalkan
-            </div>
-          ) : (
-            <div className="text-slate-600">
+          {donation.status === "PENDING" ? (
+            <div className="text-slate-600 whitespace-nowrap tabular-nums">
               <span className="font-semibold text-slate-900">
                 {String(timeLeft.hours).padStart(2, "0")}:{String(timeLeft.minutes).padStart(2, "0")}:{String(timeLeft.seconds).padStart(2, "0")}
               </span>{" "}
               tersisa
+            </div>
+          ) : (
+            <div
+              className={`font-medium text-xs sm:text-sm whitespace-nowrap tabular-nums ${
+                donation.status === "PAID"
+                  ? "text-emerald-700"
+                  : donation.status === "EXPIRED"
+                  ? "text-rose-600"
+                  : "text-slate-500"
+              }`}
+            >
+              {formatCompactDateTime(
+                donation.status === "PAID"
+                  ? donation.paidAt || donation.createdAt
+                  : donation.status === "EXPIRED"
+                  ? donation.expiredAt || donation.createdAt
+                  : donation.createdAt
+              )}
             </div>
           )}
         </div>
